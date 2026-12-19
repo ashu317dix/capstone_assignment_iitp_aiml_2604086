@@ -1,10 +1,14 @@
 import os
 from src.data import read_orders, read_tickets, audit_orders, clean_orders
-
+from src.features import build_features
 # Write the two cleaning notes below in your own words.
 CLEANING_NOTES = [
     "Trade-off of median filling: filling every gap with the same middle value is simple and not thrown off by extremes, but it makes the data look less varied than it really is and can hide differences between groups",
     "Data limitation (ORD003542): it's a cash-on-delivery order worth ₹8,303, but policy P06 says cash orders are capped at ₹2,000. We keep it as it is and report it, rather than changing the data to fit the rule",
+]
+FEATURE_NOTES = [
+    "Membership order: sorting A to Z gives Basic, Gold, Silver, which would put Gold below Silver; mapping Basic 0, Silver 1, Gold 2 keeps their real rank",
+    "Shared statistics: the medians and IQR fences were worked out on all 4,000 orders before the train/test split, so test orders slightly influenced them; the scaler in Part B will be fitted on training data only",
 ]
 
 orders = read_orders()
@@ -21,6 +25,9 @@ assert clean["order_id"].nunique() == 4000
 assert clean.isna().sum().sum() == 0
 os.makedirs("data/processed", exist_ok=True)
 clean.to_csv("data/processed/orders_clean.csv", index=False)
+features = build_features(clean)
+features.to_csv("data/processed/orders_features.csv", index=False)
+bands = features["distance_band"].value_counts().reindex(["short", "local", "medium", "long"])
 
 odd = clean.loc[clean["order_id"] == "ORD003542", ["order_id", "payment_mode", "order_value_inr"]]
 flagged = int(clean["is_high_value_order"].sum())
@@ -61,6 +68,22 @@ lines = [
     odd.to_markdown(index=False),
     "",
 ] + [f"- {n}" for n in CLEANING_NOTES]
+
+lines += [
+    "",
+    "## Features (build_features)",
+    f"- Feature table: {features.shape[0]} rows, {features.shape[1]} columns. Saved to data/processed/orders_features.csv",
+    "- delay_min = actual_delivery_min - promised_eta_min (negative means early); delay_ratio = delay_min / promised_eta_min",
+    "- value_per_item = order_value_inr / items_count (items_count must be above 0)",
+    "- distance_band edges in km: short [0, 2), local [2, 5), medium [5, 8), long [8, inf). Left edge included, right excluded, so exactly 2 km is local",
+    "",
+    bands.to_frame("orders").to_markdown(),
+    "",
+    "- membership_level_code: Basic = 0, Silver = 1, Gold = 2",
+    "- One 0/1 column per category for city_tier, cuisine_category, payment_mode and weather",
+    "- order_id, customer_id and refund_requested stay for tracking but are never model inputs",
+    "",
+] + [f"- {n}" for n in FEATURE_NOTES]
 
 with open("docs/data_audit.md", "w", encoding="utf-8") as f:
     f.write("\n".join(lines))
