@@ -1,0 +1,1049 @@
+customer_id,segment
+C0001,High basket buyers
+C0002,High basket buyers
+C0003,New occasional buyers
+C0004,New occasional buyers
+C0006,New occasional buyers
+C0010,High basket buyers
+C0011,Frequent regulars
+C0012,New occasional buyers
+C0013,High basket buyers
+C0014,Frequent regulars
+C0015,New occasional buyers
+C0016,High basket buyers
+C0019,Frequent regulars
+C0020,High basket buyers
+C0021,New occasional buyers
+C0022,High basket buyers
+C0023,New occasional buyers
+C0024,New occasional buyers
+C0025,New occasional buyers
+C0026,Frequent regulars
+C0027,Frequent regulars
+C0028,Frequent regulars
+C0029,High basket buyers
+C0030,High basket buyers
+C0031,Frequent regulars
+C0032,Frequent regulars
+C0033,New occasional buyers
+C0034,High basket buyers
+C0035,Frequent regulars
+C0036,Frequent regulars
+C0037,New occasional buyers
+C0038,New occasional buyers
+C0039,New occasional buyers
+C0040,New occasional buyers
+C0042,Frequent regulars
+C0043,High basket buyers
+C0044,New occasional buyers
+C0045,New occasional buyers
+C0046,New occasional buyers
+C0047,Frequent regulars
+C0049,Frequent regulars
+C0050,New occasional buyers
+C0051,New occasional buyers
+C0053,New occasional buyers
+C0054,Frequent regulars
+C0055,High basket buyers
+C0056,Frequent regulars
+C0057,New occasional buyers
+C0058,New occasional buyers
+C0059,High basket buyers
+C0060,High basket buyers
+C0061,New occasional buyers
+C0062,New occasional buyers
+C0063,Frequent regulars
+C0065,Frequent regulars
+C0066,High basket buyers
+C0067,Frequent regulars
+C0068,New occasional buyers
+C0069,Frequent regulars
+C0070,High basket buyers
+C0071,Frequent regulars
+C0072,High basket buyers
+C0073,New occasional buyers
+C0074,High basket buyers
+C0075,New occasional buyers
+C0076,New occasional buyers
+C0077,High basket buyers
+C0078,New occasional buyers
+C0079,High basket buyers
+C0080,Frequent regulars
+C0081,High basket buyers
+C0082,New occasional buyers
+C0083,Frequent regulars
+C0084,High basket buyers
+C0085,New occasional buyers
+C0086,Frequent regulars
+C0087,Frequent regulars
+C0088,Frequent regulars
+C0089,Frequent regulars
+C0090,Frequent regulars
+C0091,New occasional buyers
+C0092,Frequent regulars
+C0093,Frequent regulars
+C0094,Frequent regulars
+C0095,New occasional buyers
+C0096,Frequent regulars
+C0097,High basket buyers
+C0099,Frequent regulars
+C0100,Frequent regulars
+C0101,New occasional buyers
+C0102,Frequent regulars
+C0103,Frequent regulars
+C0105,New occasional buyers
+C0106,Frequent regulars
+C0107,Frequent regulars
+C0108,High basket buyers
+C0109,Frequent regulars
+C0110,Frequent regulars
+C0111,High basket buyers
+C0112,New occasional buyers
+C0113,High basket buyers
+C0115,High basket buyers
+C0116,Frequent regulars
+C0117,High basket buyers
+C0118,Frequent regulars
+C0119,Frequent regulars
+C0120,New occasional buyers
+C0121,Frequent regulars
+C0122,New occasional buyers
+C0123,Frequent regulars
+C0124,Frequent regulars
+C0125,Frequent regulars
+C0126,New occasional buyers
+C0128,Frequent regulars
+C0129,New occasional buyers
+C0130,High basket buyers
+C0131,New occasional buyers
+C0132,Frequent regulars
+C0133,High basket buyers
+C0134,High basket buyers
+C0135,New occasional buyers
+C0136,New occasional buyers
+C0137,New occasional buyers
+C0138,High basket buyers
+C0139,New occasional buyers
+C0141,New occasional buyers
+C0142,New occasional buyers
+C0143,New occasional buyers
+C0144,High basket buyers
+C0145,New occasional buyers
+C0146,New occasional buyers
+C0148,Frequent regulars
+C0149,Frequent regulars
+C0150,Frequent regulars
+C0151,New occasional buyers
+C0152,New occasional buyers
+C0153,High basket buyers
+C0154,Frequent regulars
+C0155,New occasional buyers
+C0156,New occasional buyers
+C0157,Frequent regulars
+C0158,Frequent regulars
+C0159,Frequent regulars
+C0160,High basket buyers
+C0162,Frequent regulars
+C0164,New occasional buyers
+C0165,Frequent regulars
+C0166,Frequent regulars
+C0167,New occasional buyers
+C0168,High basket buyers
+C0172,New occasional buyers
+C0173,New occasional buyers
+C0175,Frequent regulars
+C0178,High basket buyers
+C0179,Frequent regulars
+C0180,High basket buyers
+C0181,Frequent regulars
+C0183,Frequent regulars
+C0184,Frequent regulars
+C0185,New occasional buyers
+C0186,Frequent regulars
+C0187,Frequent regulars
+C0188,New occasional buyers
+C0189,High basket buyers
+C0190,High basket buyers
+C0191,High basket buyers
+C0192,New occasional buyers
+C0194,New occasional buyers
+C0195,Frequent regulars
+C0196,Frequent regulars
+C0198,New occasional buyers
+C0199,New occasional buyers
+C0200,New occasional buyers
+C0201,Frequent regulars
+C0202,Frequent regulars
+C0203,High basket buyers
+C0204,Frequent regulars
+C0206,Frequent regulars
+C0207,New occasional buyers
+C0208,High basket buyers
+C0212,High basket buyers
+C0213,Frequent regulars
+C0214,New occasional buyers
+C0215,Frequent regulars
+C0216,High basket buyers
+C0218,Frequent regulars
+C0219,Frequent regulars
+C0220,New occasional buyers
+C0221,High basket buyers
+C0222,New occasional buyers
+C0223,New occasional buyers
+C0224,New occasional buyers
+C0225,Frequent regulars
+C0226,Frequent regulars
+C0227,Frequent regulars
+C0229,New occasional buyers
+C0230,New occasional buyers
+C0231,Frequent regulars
+C0232,New occasional buyers
+C0233,Frequent regulars
+C0234,New occasional buyers
+C0236,Frequent regulars
+C0237,Frequent regulars
+C0238,High basket buyers
+C0240,Frequent regulars
+C0241,New occasional buyers
+C0242,High basket buyers
+C0243,High basket buyers
+C0244,High basket buyers
+C0245,Frequent regulars
+C0246,High basket buyers
+C0247,High basket buyers
+C0248,High basket buyers
+C0250,Frequent regulars
+C0251,Frequent regulars
+C0252,High basket buyers
+C0253,Frequent regulars
+C0255,New occasional buyers
+C0256,New occasional buyers
+C0258,Frequent regulars
+C0259,High basket buyers
+C0262,High basket buyers
+C0263,New occasional buyers
+C0264,New occasional buyers
+C0265,High basket buyers
+C0266,High basket buyers
+C0267,Frequent regulars
+C0268,New occasional buyers
+C0269,High basket buyers
+C0270,Frequent regulars
+C0271,Frequent regulars
+C0273,Frequent regulars
+C0274,New occasional buyers
+C0276,New occasional buyers
+C0279,New occasional buyers
+C0282,New occasional buyers
+C0283,Frequent regulars
+C0284,New occasional buyers
+C0285,New occasional buyers
+C0288,Frequent regulars
+C0289,New occasional buyers
+C0290,New occasional buyers
+C0291,New occasional buyers
+C0293,High basket buyers
+C0294,New occasional buyers
+C0295,High basket buyers
+C0296,New occasional buyers
+C0297,Frequent regulars
+C0298,New occasional buyers
+C0299,New occasional buyers
+C0300,New occasional buyers
+C0301,High basket buyers
+C0302,Frequent regulars
+C0303,New occasional buyers
+C0304,Frequent regulars
+C0305,High basket buyers
+C0306,New occasional buyers
+C0307,New occasional buyers
+C0308,New occasional buyers
+C0309,New occasional buyers
+C0310,Frequent regulars
+C0313,New occasional buyers
+C0314,New occasional buyers
+C0315,New occasional buyers
+C0316,High basket buyers
+C0317,New occasional buyers
+C0318,Frequent regulars
+C0319,New occasional buyers
+C0320,New occasional buyers
+C0321,New occasional buyers
+C0322,New occasional buyers
+C0323,Frequent regulars
+C0324,High basket buyers
+C0325,New occasional buyers
+C0326,New occasional buyers
+C0327,Frequent regulars
+C0328,High basket buyers
+C0329,High basket buyers
+C0330,High basket buyers
+C0331,Frequent regulars
+C0332,High basket buyers
+C0333,Frequent regulars
+C0334,Frequent regulars
+C0335,New occasional buyers
+C0336,New occasional buyers
+C0337,New occasional buyers
+C0338,New occasional buyers
+C0339,High basket buyers
+C0340,High basket buyers
+C0341,New occasional buyers
+C0342,Frequent regulars
+C0343,New occasional buyers
+C0344,New occasional buyers
+C0345,High basket buyers
+C0348,Frequent regulars
+C0349,High basket buyers
+C0350,High basket buyers
+C0351,New occasional buyers
+C0352,High basket buyers
+C0353,High basket buyers
+C0354,Frequent regulars
+C0355,Frequent regulars
+C0356,Frequent regulars
+C0357,Frequent regulars
+C0358,High basket buyers
+C0359,New occasional buyers
+C0361,Frequent regulars
+C0362,New occasional buyers
+C0363,Frequent regulars
+C0364,New occasional buyers
+C0365,Frequent regulars
+C0366,Frequent regulars
+C0368,New occasional buyers
+C0369,High basket buyers
+C0370,High basket buyers
+C0371,Frequent regulars
+C0372,New occasional buyers
+C0373,Frequent regulars
+C0374,New occasional buyers
+C0376,Frequent regulars
+C0377,High basket buyers
+C0378,New occasional buyers
+C0379,Frequent regulars
+C0380,High basket buyers
+C0381,New occasional buyers
+C0382,High basket buyers
+C0383,Frequent regulars
+C0384,Frequent regulars
+C0385,New occasional buyers
+C0386,High basket buyers
+C0387,New occasional buyers
+C0388,Frequent regulars
+C0389,Frequent regulars
+C0390,Frequent regulars
+C0391,Frequent regulars
+C0392,High basket buyers
+C0393,High basket buyers
+C0394,High basket buyers
+C0395,High basket buyers
+C0396,High basket buyers
+C0397,New occasional buyers
+C0398,Frequent regulars
+C0399,Frequent regulars
+C0400,New occasional buyers
+C0401,New occasional buyers
+C0403,High basket buyers
+C0404,New occasional buyers
+C0406,Frequent regulars
+C0407,New occasional buyers
+C0408,High basket buyers
+C0410,Frequent regulars
+C0411,Frequent regulars
+C0412,Frequent regulars
+C0413,New occasional buyers
+C0414,Frequent regulars
+C0415,High basket buyers
+C0416,New occasional buyers
+C0417,Frequent regulars
+C0418,High basket buyers
+C0419,New occasional buyers
+C0420,Frequent regulars
+C0421,New occasional buyers
+C0422,High basket buyers
+C0423,Frequent regulars
+C0424,New occasional buyers
+C0426,High basket buyers
+C0427,Frequent regulars
+C0428,High basket buyers
+C0430,Frequent regulars
+C0433,New occasional buyers
+C0434,Frequent regulars
+C0435,Frequent regulars
+C0436,New occasional buyers
+C0437,New occasional buyers
+C0438,New occasional buyers
+C0440,New occasional buyers
+C0441,New occasional buyers
+C0442,New occasional buyers
+C0443,Frequent regulars
+C0444,High basket buyers
+C0445,Frequent regulars
+C0446,High basket buyers
+C0447,New occasional buyers
+C0448,New occasional buyers
+C0449,New occasional buyers
+C0450,Frequent regulars
+C0451,High basket buyers
+C0452,High basket buyers
+C0453,New occasional buyers
+C0454,High basket buyers
+C0455,New occasional buyers
+C0456,Frequent regulars
+C0457,New occasional buyers
+C0458,New occasional buyers
+C0459,Frequent regulars
+C0460,High basket buyers
+C0461,High basket buyers
+C0462,High basket buyers
+C0463,Frequent regulars
+C0464,High basket buyers
+C0466,New occasional buyers
+C0467,New occasional buyers
+C0468,Frequent regulars
+C0469,Frequent regulars
+C0471,New occasional buyers
+C0473,Frequent regulars
+C0474,High basket buyers
+C0475,High basket buyers
+C0476,High basket buyers
+C0478,Frequent regulars
+C0479,Frequent regulars
+C0480,Frequent regulars
+C0483,High basket buyers
+C0484,Frequent regulars
+C0485,High basket buyers
+C0486,Frequent regulars
+C0487,Frequent regulars
+C0488,Frequent regulars
+C0489,New occasional buyers
+C0490,Frequent regulars
+C0491,Frequent regulars
+C0492,Frequent regulars
+C0493,New occasional buyers
+C0494,New occasional buyers
+C0495,High basket buyers
+C0498,Frequent regulars
+C0499,Frequent regulars
+C0500,High basket buyers
+C0501,High basket buyers
+C0502,Frequent regulars
+C0503,Frequent regulars
+C0504,New occasional buyers
+C0506,New occasional buyers
+C0507,High basket buyers
+C0508,Frequent regulars
+C0509,Frequent regulars
+C0510,Frequent regulars
+C0511,New occasional buyers
+C0512,Frequent regulars
+C0513,New occasional buyers
+C0514,Frequent regulars
+C0515,Frequent regulars
+C0516,New occasional buyers
+C0517,High basket buyers
+C0519,Frequent regulars
+C0520,Frequent regulars
+C0521,New occasional buyers
+C0523,Frequent regulars
+C0524,High basket buyers
+C0525,Frequent regulars
+C0526,High basket buyers
+C0527,New occasional buyers
+C0528,Frequent regulars
+C0529,High basket buyers
+C0530,Frequent regulars
+C0531,Frequent regulars
+C0532,High basket buyers
+C0533,High basket buyers
+C0534,Frequent regulars
+C0535,New occasional buyers
+C0536,High basket buyers
+C0539,Frequent regulars
+C0540,New occasional buyers
+C0541,New occasional buyers
+C0542,High basket buyers
+C0543,New occasional buyers
+C0544,New occasional buyers
+C0545,Frequent regulars
+C0546,Frequent regulars
+C0547,Frequent regulars
+C0548,High basket buyers
+C0549,New occasional buyers
+C0550,Frequent regulars
+C0551,Frequent regulars
+C0553,New occasional buyers
+C0555,Frequent regulars
+C0556,New occasional buyers
+C0557,High basket buyers
+C0558,High basket buyers
+C0559,Frequent regulars
+C0560,Frequent regulars
+C0561,New occasional buyers
+C0563,Frequent regulars
+C0564,Frequent regulars
+C0565,New occasional buyers
+C0566,New occasional buyers
+C0567,High basket buyers
+C0568,Frequent regulars
+C0569,High basket buyers
+C0570,Frequent regulars
+C0571,New occasional buyers
+C0572,Frequent regulars
+C0573,New occasional buyers
+C0574,High basket buyers
+C0575,New occasional buyers
+C0576,Frequent regulars
+C0578,New occasional buyers
+C0579,New occasional buyers
+C0580,Frequent regulars
+C0581,Frequent regulars
+C0582,High basket buyers
+C0583,New occasional buyers
+C0584,High basket buyers
+C0586,New occasional buyers
+C0587,Frequent regulars
+C0588,High basket buyers
+C0589,Frequent regulars
+C0590,New occasional buyers
+C0591,Frequent regulars
+C0592,New occasional buyers
+C0593,Frequent regulars
+C0594,Frequent regulars
+C0595,High basket buyers
+C0596,High basket buyers
+C0597,Frequent regulars
+C0598,High basket buyers
+C0599,Frequent regulars
+C0600,High basket buyers
+C0601,High basket buyers
+C0602,Frequent regulars
+C0603,High basket buyers
+C0604,High basket buyers
+C0606,Frequent regulars
+C0607,Frequent regulars
+C0608,New occasional buyers
+C0610,Frequent regulars
+C0611,Frequent regulars
+C0612,Frequent regulars
+C0613,Frequent regulars
+C0614,High basket buyers
+C0615,Frequent regulars
+C0616,Frequent regulars
+C0617,Frequent regulars
+C0618,Frequent regulars
+C0619,New occasional buyers
+C0620,Frequent regulars
+C0622,New occasional buyers
+C0623,New occasional buyers
+C0624,High basket buyers
+C0625,High basket buyers
+C0626,High basket buyers
+C0627,New occasional buyers
+C0628,Frequent regulars
+C0629,Frequent regulars
+C0630,High basket buyers
+C0631,Frequent regulars
+C0633,New occasional buyers
+C0634,High basket buyers
+C0635,High basket buyers
+C0637,New occasional buyers
+C0638,New occasional buyers
+C0640,New occasional buyers
+C0641,New occasional buyers
+C0642,New occasional buyers
+C0643,High basket buyers
+C0644,Frequent regulars
+C0645,Frequent regulars
+C0646,Frequent regulars
+C0647,Frequent regulars
+C0648,High basket buyers
+C0649,High basket buyers
+C0650,Frequent regulars
+C0651,Frequent regulars
+C0652,New occasional buyers
+C0653,New occasional buyers
+C0654,New occasional buyers
+C0655,New occasional buyers
+C0656,High basket buyers
+C0657,Frequent regulars
+C0658,New occasional buyers
+C0659,Frequent regulars
+C0660,New occasional buyers
+C0661,Frequent regulars
+C0662,Frequent regulars
+C0663,New occasional buyers
+C0664,Frequent regulars
+C0666,Frequent regulars
+C0667,Frequent regulars
+C0668,Frequent regulars
+C0671,Frequent regulars
+C0672,Frequent regulars
+C0673,High basket buyers
+C0674,Frequent regulars
+C0675,Frequent regulars
+C0676,New occasional buyers
+C0677,New occasional buyers
+C0678,Frequent regulars
+C0679,High basket buyers
+C0680,New occasional buyers
+C0681,Frequent regulars
+C0682,High basket buyers
+C0683,New occasional buyers
+C0684,New occasional buyers
+C0686,High basket buyers
+C0688,New occasional buyers
+C0689,Frequent regulars
+C0690,New occasional buyers
+C0692,New occasional buyers
+C0693,High basket buyers
+C0694,High basket buyers
+C0695,New occasional buyers
+C0696,New occasional buyers
+C0697,New occasional buyers
+C0698,High basket buyers
+C0699,High basket buyers
+C0700,New occasional buyers
+C0701,Frequent regulars
+C0702,High basket buyers
+C0703,Frequent regulars
+C0704,New occasional buyers
+C0705,Frequent regulars
+C0706,High basket buyers
+C0707,Frequent regulars
+C0708,High basket buyers
+C0709,Frequent regulars
+C0710,New occasional buyers
+C0711,Frequent regulars
+C0712,New occasional buyers
+C0713,Frequent regulars
+C0714,New occasional buyers
+C0715,New occasional buyers
+C0716,Frequent regulars
+C0717,Frequent regulars
+C0718,New occasional buyers
+C0719,Frequent regulars
+C0721,New occasional buyers
+C0722,Frequent regulars
+C0723,Frequent regulars
+C0724,Frequent regulars
+C0725,New occasional buyers
+C0726,Frequent regulars
+C0727,High basket buyers
+C0728,New occasional buyers
+C0729,High basket buyers
+C0730,High basket buyers
+C0732,New occasional buyers
+C0733,Frequent regulars
+C0734,High basket buyers
+C0735,New occasional buyers
+C0736,Frequent regulars
+C0737,Frequent regulars
+C0738,High basket buyers
+C0739,New occasional buyers
+C0740,Frequent regulars
+C0741,Frequent regulars
+C0742,Frequent regulars
+C0743,New occasional buyers
+C0744,New occasional buyers
+C0745,New occasional buyers
+C0746,Frequent regulars
+C0747,High basket buyers
+C0748,New occasional buyers
+C0749,High basket buyers
+C0750,New occasional buyers
+C0751,High basket buyers
+C0752,New occasional buyers
+C0753,High basket buyers
+C0754,Frequent regulars
+C0755,Frequent regulars
+C0756,High basket buyers
+C0757,New occasional buyers
+C0758,High basket buyers
+C0759,New occasional buyers
+C0760,High basket buyers
+C0761,High basket buyers
+C0762,High basket buyers
+C0763,High basket buyers
+C0765,New occasional buyers
+C0766,Frequent regulars
+C0767,New occasional buyers
+C0768,High basket buyers
+C0769,High basket buyers
+C0770,New occasional buyers
+C0772,New occasional buyers
+C0773,Frequent regulars
+C0774,Frequent regulars
+C0775,High basket buyers
+C0776,Frequent regulars
+C0777,Frequent regulars
+C0778,New occasional buyers
+C0779,Frequent regulars
+C0780,Frequent regulars
+C0781,Frequent regulars
+C0782,High basket buyers
+C0783,New occasional buyers
+C0784,Frequent regulars
+C0786,Frequent regulars
+C0787,New occasional buyers
+C0788,Frequent regulars
+C0789,High basket buyers
+C0790,Frequent regulars
+C0791,Frequent regulars
+C0792,Frequent regulars
+C0793,Frequent regulars
+C0794,Frequent regulars
+C0795,New occasional buyers
+C0796,High basket buyers
+C0797,Frequent regulars
+C0798,Frequent regulars
+C0799,High basket buyers
+C0800,New occasional buyers
+C0802,Frequent regulars
+C0803,High basket buyers
+C0804,New occasional buyers
+C0805,New occasional buyers
+C0806,Frequent regulars
+C0807,New occasional buyers
+C0809,Frequent regulars
+C0811,High basket buyers
+C0812,New occasional buyers
+C0813,Frequent regulars
+C0814,New occasional buyers
+C0815,High basket buyers
+C0816,New occasional buyers
+C0817,New occasional buyers
+C0818,High basket buyers
+C0819,New occasional buyers
+C0820,High basket buyers
+C0821,New occasional buyers
+C0823,New occasional buyers
+C0824,New occasional buyers
+C0825,High basket buyers
+C0826,New occasional buyers
+C0828,Frequent regulars
+C0829,Frequent regulars
+C0830,New occasional buyers
+C0831,High basket buyers
+C0832,High basket buyers
+C0833,Frequent regulars
+C0834,New occasional buyers
+C0837,New occasional buyers
+C0838,Frequent regulars
+C0839,Frequent regulars
+C0840,Frequent regulars
+C0841,New occasional buyers
+C0842,New occasional buyers
+C0843,New occasional buyers
+C0844,Frequent regulars
+C0845,Frequent regulars
+C0846,Frequent regulars
+C0849,High basket buyers
+C0850,New occasional buyers
+C0851,Frequent regulars
+C0852,New occasional buyers
+C0853,New occasional buyers
+C0854,High basket buyers
+C0855,New occasional buyers
+C0856,New occasional buyers
+C0857,High basket buyers
+C0859,High basket buyers
+C0860,Frequent regulars
+C0861,Frequent regulars
+C0862,New occasional buyers
+C0863,New occasional buyers
+C0864,Frequent regulars
+C0865,Frequent regulars
+C0866,New occasional buyers
+C0867,New occasional buyers
+C0868,High basket buyers
+C0869,New occasional buyers
+C0870,High basket buyers
+C0871,Frequent regulars
+C0872,Frequent regulars
+C0873,High basket buyers
+C0874,Frequent regulars
+C0876,New occasional buyers
+C0877,High basket buyers
+C0878,High basket buyers
+C0879,New occasional buyers
+C0881,New occasional buyers
+C0882,Frequent regulars
+C0883,High basket buyers
+C0884,Frequent regulars
+C0885,High basket buyers
+C0886,High basket buyers
+C0888,Frequent regulars
+C0889,High basket buyers
+C0890,Frequent regulars
+C0892,New occasional buyers
+C0893,High basket buyers
+C0894,New occasional buyers
+C0895,New occasional buyers
+C0897,Frequent regulars
+C0898,New occasional buyers
+C0899,Frequent regulars
+C0900,New occasional buyers
+C0901,High basket buyers
+C0902,Frequent regulars
+C0904,High basket buyers
+C0905,New occasional buyers
+C0906,High basket buyers
+C0907,New occasional buyers
+C0908,Frequent regulars
+C0910,High basket buyers
+C0911,Frequent regulars
+C0912,New occasional buyers
+C0913,High basket buyers
+C0914,High basket buyers
+C0915,Frequent regulars
+C0917,Frequent regulars
+C0918,Frequent regulars
+C0919,New occasional buyers
+C0920,Frequent regulars
+C0921,Frequent regulars
+C0922,New occasional buyers
+C0923,Frequent regulars
+C0924,Frequent regulars
+C0925,High basket buyers
+C0926,High basket buyers
+C0927,Frequent regulars
+C0928,Frequent regulars
+C0929,Frequent regulars
+C0930,New occasional buyers
+C0931,Frequent regulars
+C0932,New occasional buyers
+C0935,Frequent regulars
+C0936,Frequent regulars
+C0937,New occasional buyers
+C0938,High basket buyers
+C0939,Frequent regulars
+C0940,New occasional buyers
+C0942,High basket buyers
+C0943,Frequent regulars
+C0944,New occasional buyers
+C0945,Frequent regulars
+C0946,New occasional buyers
+C0947,Frequent regulars
+C0948,Frequent regulars
+C0949,High basket buyers
+C0950,Frequent regulars
+C0951,Frequent regulars
+C0952,High basket buyers
+C0953,New occasional buyers
+C0954,New occasional buyers
+C0955,High basket buyers
+C0956,New occasional buyers
+C0957,Frequent regulars
+C0958,New occasional buyers
+C0959,Frequent regulars
+C0960,New occasional buyers
+C0961,Frequent regulars
+C0962,High basket buyers
+C0963,Frequent regulars
+C0966,Frequent regulars
+C0967,Frequent regulars
+C0968,New occasional buyers
+C0969,New occasional buyers
+C0970,New occasional buyers
+C0972,New occasional buyers
+C0973,High basket buyers
+C0974,New occasional buyers
+C0975,New occasional buyers
+C0976,New occasional buyers
+C0977,Frequent regulars
+C0978,New occasional buyers
+C0979,New occasional buyers
+C0980,Frequent regulars
+C0981,Frequent regulars
+C0982,Frequent regulars
+C0983,New occasional buyers
+C0984,High basket buyers
+C0985,Frequent regulars
+C0987,New occasional buyers
+C0988,New occasional buyers
+C0989,Frequent regulars
+C0990,New occasional buyers
+C0991,High basket buyers
+C0992,Frequent regulars
+C0993,Frequent regulars
+C0994,Frequent regulars
+C0995,New occasional buyers
+C0996,New occasional buyers
+C0997,Frequent regulars
+C0998,Frequent regulars
+C0999,High basket buyers
+C1000,Frequent regulars
+C1002,High basket buyers
+C1003,Frequent regulars
+C1004,New occasional buyers
+C1005,Frequent regulars
+C1006,New occasional buyers
+C1007,New occasional buyers
+C1008,High basket buyers
+C1009,Frequent regulars
+C1010,Frequent regulars
+C1011,High basket buyers
+C1014,Frequent regulars
+C1015,Frequent regulars
+C1016,New occasional buyers
+C1017,Frequent regulars
+C1018,Frequent regulars
+C1019,Frequent regulars
+C1020,New occasional buyers
+C1021,High basket buyers
+C1022,High basket buyers
+C1023,Frequent regulars
+C1024,New occasional buyers
+C1025,High basket buyers
+C1027,High basket buyers
+C1028,High basket buyers
+C1030,High basket buyers
+C1031,High basket buyers
+C1033,Frequent regulars
+C1034,New occasional buyers
+C1035,Frequent regulars
+C1036,New occasional buyers
+C1038,Frequent regulars
+C1039,Frequent regulars
+C1040,New occasional buyers
+C1041,Frequent regulars
+C1043,New occasional buyers
+C1044,Frequent regulars
+C1045,High basket buyers
+C1046,New occasional buyers
+C1047,Frequent regulars
+C1048,Frequent regulars
+C1049,Frequent regulars
+C1050,Frequent regulars
+C1051,New occasional buyers
+C1052,New occasional buyers
+C1053,Frequent regulars
+C1054,Frequent regulars
+C1056,High basket buyers
+C1058,Frequent regulars
+C1059,High basket buyers
+C1061,New occasional buyers
+C1062,High basket buyers
+C1063,High basket buyers
+C1064,Frequent regulars
+C1065,New occasional buyers
+C1066,Frequent regulars
+C1067,High basket buyers
+C1068,New occasional buyers
+C1069,Frequent regulars
+C1070,Frequent regulars
+C1071,High basket buyers
+C1072,New occasional buyers
+C1074,Frequent regulars
+C1075,New occasional buyers
+C1076,High basket buyers
+C1077,High basket buyers
+C1078,Frequent regulars
+C1079,High basket buyers
+C1080,Frequent regulars
+C1082,Frequent regulars
+C1083,High basket buyers
+C1084,Frequent regulars
+C1085,High basket buyers
+C1086,Frequent regulars
+C1087,New occasional buyers
+C1088,High basket buyers
+C1089,New occasional buyers
+C1090,New occasional buyers
+C1091,New occasional buyers
+C1092,New occasional buyers
+C1093,High basket buyers
+C1094,Frequent regulars
+C1095,Frequent regulars
+C1096,Frequent regulars
+C1097,High basket buyers
+C1098,Frequent regulars
+C1101,New occasional buyers
+C1102,Frequent regulars
+C1103,High basket buyers
+C1104,High basket buyers
+C1105,New occasional buyers
+C1106,New occasional buyers
+C1107,New occasional buyers
+C1110,New occasional buyers
+C1111,High basket buyers
+C1113,Frequent regulars
+C1114,Frequent regulars
+C1115,Frequent regulars
+C1116,Frequent regulars
+C1118,High basket buyers
+C1119,New occasional buyers
+C1120,Frequent regulars
+C1121,Frequent regulars
+C1122,New occasional buyers
+C1123,High basket buyers
+C1124,High basket buyers
+C1125,New occasional buyers
+C1126,Frequent regulars
+C1127,Frequent regulars
+C1128,New occasional buyers
+C1129,New occasional buyers
+C1131,High basket buyers
+C1132,Frequent regulars
+C1134,Frequent regulars
+C1135,Frequent regulars
+C1138,Frequent regulars
+C1139,New occasional buyers
+C1140,Frequent regulars
+C1141,New occasional buyers
+C1142,High basket buyers
+C1143,Frequent regulars
+C1144,New occasional buyers
+C1145,Frequent regulars
+C1146,New occasional buyers
+C1147,Frequent regulars
+C1148,New occasional buyers
+C1149,New occasional buyers
+C1151,High basket buyers
+C1152,Frequent regulars
+C1153,Frequent regulars
+C1154,Frequent regulars
+C1155,Frequent regulars
+C1156,Frequent regulars
+C1157,Frequent regulars
+C1159,High basket buyers
+C1160,New occasional buyers
+C1161,High basket buyers
+C1162,High basket buyers
+C1163,New occasional buyers
+C1164,High basket buyers
+C1165,High basket buyers
+C1166,Frequent regulars
+C1167,New occasional buyers
+C1168,High basket buyers
+C1170,New occasional buyers
+C1171,Frequent regulars
+C1172,New occasional buyers
+C1173,New occasional buyers
+C1174,New occasional buyers
+C1177,New occasional buyers
+C1178,High basket buyers
+C1179,New occasional buyers
+C1180,New occasional buyers
+C1181,Frequent regulars
+C1182,New occasional buyers
+C1183,Frequent regulars
+C1184,High basket buyers
+C1185,High basket buyers
+C1186,New occasional buyers
+C1187,Frequent regulars
+C1188,High basket buyers
+C1189,New occasional buyers
+C1190,Frequent regulars
+C1191,Frequent regulars
+C1192,High basket buyers
+C1193,High basket buyers
+C1194,High basket buyers
+C1195,New occasional buyers
+C1196,New occasional buyers
+C1197,High basket buyers
+C1198,High basket buyers
+C1199,Frequent regulars
+C1200,New occasional buyers
