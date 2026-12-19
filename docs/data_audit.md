@@ -1,8 +1,8 @@
 # Data audit
 
-Produced by: `python -m src.audit_report` (raw data, before any cleaning)
+Produced by: `python -m src.audit_report`
 
-## Raw orders
+## Raw orders (before any cleaning)
 - Rows and columns: (4080, 21)
 - Fully duplicated rows beyond the first: 80
 - Distinct order IDs: 4000
@@ -70,3 +70,21 @@ Produced by: `python -m src.audit_report` (raw data, before any cleaning)
 | 50%   |        18    |          3    |            312    |                   3.7  |              35    |                 49    |                4.1  |          41    |                 588    |             13    |                298.5  |               0    |
 | 75%   |        20    |          5    |            430    |                   5.4  |              42    |                 59    |                4.4  |          53    |                 755    |             15    |                355    |               0    |
 | max   |        23    |          9    |           8874    |                  14    |              80    |                290    |                5    |          65    |                1309    |             22    |                963    |               1    |
+
+## Cleaning (clean_orders)
+- Exact duplicate rows removed, first copy kept: 80
+- Remaining repeated order IDs: 0
+- order_date read with format %d-%m-%Y and saved as ISO dates (YYYY-MM-DD)
+- Missing restaurant ratings filled with the median 4.1
+- Missing customer ages filled with the median 41.0
+- High-value orders flagged by IQR fences, not removed: 410 (10.25%)
+- Clean table: 4000 rows, 4000 order IDs, 0 missing values. Saved to data/processed/orders_clean.csv
+
+Order kept unchanged to show a data limitation:
+
+| order_id   | payment_mode     |   order_value_inr |
+|:-----------|:-----------------|------------------:|
+| ORD003542  | Cash on Delivery |              8303 |
+
+- Trade-off of median filling: filling every gap with the same middle value is simple and not thrown off by extremes, but it makes the data look less varied than it really is and can hide differences between groups
+- Data limitation (ORD003542): it's a cash-on-delivery order worth ₹8,303, but policy P06 says cash orders are capped at ₹2,000. We keep it as it is and report it, rather than changing the data to fit the rule
