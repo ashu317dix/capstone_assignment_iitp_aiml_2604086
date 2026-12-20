@@ -7,6 +7,15 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 from src.reports import update_section
 
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import StratifiedKFold, cross_val_score
+from xgboost import XGBClassifier
+
+RS = 42
+
+# Write 2 sentences after you see the table: which model overfits, and how you can tell?
+OVERFIT_NOTE = "Random forest and XGBoost both overfit: they score a perfect 1.000 ROC AUC on the training data but only 0.739 and 0.712 in cross-validation, gaps of 0.26 and 0.29, so they memorised the training orders. Logistic regression does not overfit, with train 0.788 and CV 0.763, a gap of only 0.025, and it also has the best CV score of the three."
+
 TARGET = "refund_requested"
 NOT_INPUTS = ["order_id", "customer_id", TARGET]
 COST_FP, COST_FN = 15, 120   # INR: a false alarm, a missed request
@@ -26,6 +35,55 @@ def load_split():
     X, y = model_inputs(df), df[TARGET]
     return train_test_split(X, y, test_size=0.2, stratify=y, random_state=42)
 
+def make_models():
+    return {
+        "Logistic regression": make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000, random_state=RS)),
+        "Random forest": RandomForestClassifier(n_estimators=300, oob_score=True, random_state=RS, n_jobs=-1),
+        "XGBoost": XGBClassifier(random_state=RS, eval_metric="logloss", n_jobs=4),
+    }
+
+
+def overfit_verdict(gap):
+    if gap > 0.10:
+        return "clear overfitting"
+    if gap > 0.03:
+        return "mild overfitting"
+    return "no meaningful overfitting"
+
+
+def compare_models(X_train, X_test, y_train, y_test):
+    """B4: test metrics at 0.5, 5-fold CV ROC AUC on train, and the train-vs-CV gap."""
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RS)
+    rows = []
+    for name, model in make_models().items():
+        cv_auc = cross_val_score(model, X_train, y_train, cv=cv, scoring="roc_auc")
+        model.fit(X_train, y_train)
+        p = model.predict_proba(X_test)[:, 1]
+        pred = (p >= 0.5).astype(int)
+        train_auc = roc_auc_score(y_train, model.predict_proba(X_train)[:, 1])
+        rows.append({
+            "model": name,
+            "test precision": precision_score(y_test, pred, zero_division=0),
+            "test recall": recall_score(y_test, pred),
+            "test F1": f1_score(y_test, pred),
+            "test ROC AUC": roc_auc_score(y_test, p),
+            "CV ROC AUC mean": cv_auc.mean(),
+            "CV ROC AUC std": cv_auc.std(),
+            "train ROC AUC": train_auc,
+            "train - CV gap": train_auc - cv_auc.mean(),
+        })
+    table = pd.DataFrame(rows).set_index("model")
+
+    lines = ["## B4 Model comparison and 5-fold cross-validation", "",
+             "Test metrics use threshold 0.5. CV is 5-fold stratified (shuffle=True, random_state=42) "
+             "on the training part only.", "",
+             table.to_markdown(floatfmt=".4f"), ""]
+    for name, r in table.iterrows():
+        lines.append(f"- **{name}:** train ROC AUC {r['train ROC AUC']:.4f} vs CV {r['CV ROC AUC mean']:.4f}, "
+                     f"gap {r['train - CV gap']:.4f}: {overfit_verdict(r['train - CV gap'])}.")
+    lines += ["", "**Overfitting:** " + OVERFIT_NOTE]
+    update_section("docs/modelling_report.md", "B4", lines)
+    print(table.round(4).to_string())
 
 def main():
     X_train, X_test, y_train, y_test = load_split()
@@ -63,7 +121,7 @@ def main():
     print(split.to_string())
     print("Predictors:", X_train.shape[1], "| TN FP FN TP:", tn, fp, fn, tp,
           "| AUC:", round(roc_auc_score(y_test, p), 6), "| cost:", cost)
-
+    compare_models(X_train, X_test, y_train, y_test)
 
 if __name__ == "__main__":
     main()

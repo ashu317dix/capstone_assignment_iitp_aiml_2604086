@@ -42,3 +42,21 @@ orders_model.csv: 4000 rows, 0 missing segments.
 
 **Why accuracy alone is not enough:** Only about 11% of orders ask for a refund, so a model that always says 'no refund' is 89.4% accurate yet catches 0 of the 85 requests, and our baseline still catches only 19 (recall 22%). Since a missed request costs INR 120, eight times a false alarm at INR 15, we judge models on recall and cost, not accuracy.
 <!-- B2-B3 end -->
+
+<!-- B4 start -->
+## B4 Model comparison and 5-fold cross-validation
+
+Test metrics use threshold 0.5. CV is 5-fold stratified (shuffle=True, random_state=42) on the training part only.
+
+| model               |   test precision |   test recall |   test F1 |   test ROC AUC |   CV ROC AUC mean |   CV ROC AUC std |   train ROC AUC |   train - CV gap |
+|:--------------------|-----------------:|--------------:|----------:|---------------:|------------------:|-----------------:|----------------:|-----------------:|
+| Logistic regression |           0.9048 |        0.2235 |    0.3585 |         0.7900 |            0.7632 |           0.0281 |          0.7881 |           0.0249 |
+| Random forest       |           0.9412 |        0.1882 |    0.3137 |         0.7377 |            0.7390 |           0.0220 |          1.0000 |           0.2610 |
+| XGBoost             |           0.7083 |        0.2000 |    0.3119 |         0.6913 |            0.7117 |           0.0182 |          1.0000 |           0.2883 |
+
+- **Logistic regression:** train ROC AUC 0.7881 vs CV 0.7632, gap 0.0249: no meaningful overfitting.
+- **Random forest:** train ROC AUC 1.0000 vs CV 0.7390, gap 0.2610: clear overfitting.
+- **XGBoost:** train ROC AUC 1.0000 vs CV 0.7117, gap 0.2883: clear overfitting.
+
+**Overfitting:** Random forest and XGBoost both overfit: they score a perfect 1.000 ROC AUC on the training data but only 0.739 and 0.712 in cross-validation, gaps of 0.26 and 0.29, so they memorised the training orders. Logistic regression does not overfit, with train 0.788 and CV 0.763, a gap of only 0.025, and it also has the best CV score of the three.
+<!-- B4 end -->
