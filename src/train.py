@@ -17,6 +17,14 @@ from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 import os
 import re
 
+import sklearn
+from sklearn.inspection import permutation_importance
+
+REG_C = 0.1
+
+# Write 2 sentences after the run: do the top features make business sense, and which carry no real signal?
+INTERPRET_NOTE = "The top features make business sense: how late the order was (delay_min, delay_ratio, actual_delivery_min) and the restaurant rating drive refund requests, and shuffling them lowers the test AUC. Order value, value per item, distance, tenure and promised ETA rank high only because they have many values to split on; permutation shows no real signal, and L1 also drops most of them, keeping 13 of 40 inputs."
+
 THRESHOLDS = [0.2, 0.3, 0.4, 0.5]
 PREDICT_PY = "src/predict.py"
 
@@ -188,6 +196,56 @@ def choose_threshold(champ, X_test, y_test):
     print(table.round(4).to_string(index=False))
     print("Best threshold:", best_t)
     return best_t
+
+def regularized_lr(kind, C=REG_C):
+    """L1 or L2 logistic regression; handles the newer scikit-learn way of choosing the penalty."""
+    major, minor = (int(x) for x in sklearn.__version__.split(".")[:2])
+    if (major, minor) >= (1, 8):
+        clf = LogisticRegression(l1_ratio=1.0 if kind == "l1" else 0.0, C=C,
+                                solver="liblinear", random_state=RS)
+    else:
+        clf = LogisticRegression(penalty=kind, C=C, solver="liblinear", random_state=RS)
+    return make_pipeline(StandardScaler(), clf)
+
+
+def interpret(X_train, X_test, y_train, y_test):
+    """B7: L1 vs L2 coefficients, random forest importances, permutation check on test."""
+    features = list(X_train.columns)
+    c2 = regularized_lr("l2").fit(X_train, y_train)[-1].coef_[0]
+    c1 = regularized_lr("l1").fit(X_train, y_train)[-1].coef_[0]
+    removed = [f for f, v in zip(features, c1) if v == 0]
+    coefs = pd.DataFrame({"L2 coefficient": c2, "L1 coefficient": c1}, index=features)
+    coefs = coefs.reindex(coefs["L2 coefficient"].abs().sort_values(ascending=False).index)
+
+    rf = RandomForestClassifier(n_estimators=300, oob_score=True, random_state=RS, n_jobs=-1)
+    rf.fit(X_train, y_train)
+    top = pd.Series(rf.feature_importances_, index=features).sort_values(ascending=False).head(10)
+    perm = permutation_importance(rf, X_test, y_test, scoring="roc_auc", n_repeats=10,
+                                  random_state=RS, n_jobs=1)
+    perm_mean = pd.Series(perm.importances_mean, index=features)
+    perm_std = pd.Series(perm.importances_std, index=features)
+    imp = pd.DataFrame({"impurity importance": top,
+                        "permutation importance (test AUC drop)": perm_mean[top.index],
+                        "permutation std": perm_std[top.index]})
+    noise = [f for f in top.index if perm_mean[f] <= perm_std[f] or perm_mean[f] <= 0.002]
+
+    lines = ["## B7 Regularization and interpretation", "",
+             f"Standardised features, same training data, C={REG_C}, liblinear solver.", "",
+             f"- L2: {int((c2 == 0).sum())} of {len(features)} coefficients are exactly zero.",
+             f"- L1: {int((c1 == 0).sum())} of {len(features)} coefficients are exactly zero. "
+             f"L1 removes: {', '.join('`' + r + '`' for r in removed) if removed else 'none'}.", "",
+             coefs.to_markdown(floatfmt=".4f"), "",
+             f"### Random forest (untuned, 300 trees): out-of-bag score {rf.oob_score_:.4f}", "",
+             imp.to_markdown(floatfmt=".4f"), "",
+             f"Top-10 features with no real signal by permutation: "
+             f"{', '.join('`' + n + '`' for n in noise) if noise else 'none'}.", "",
+             "**Interpretation:** " + INTERPRET_NOTE]
+    update_section("docs/modelling_report.md", "B7", lines)
+    print("L1 zeros:", int((c1 == 0).sum()), "| removed:", removed)
+    print("OOB:", round(rf.oob_score_, 4))
+    print(imp.round(4).to_string())
+    print("No real signal:", noise)
+
 def main():
     X_train, X_test, y_train, y_test = load_split()
 
@@ -227,6 +285,7 @@ def main():
     compare_models(X_train, X_test, y_train, y_test)
     champ_name, champ = tune_models(X_train, X_test, y_train, y_test)
     best_t = choose_threshold(champ, X_test, y_test)
+    interpret(X_train, X_test, y_train, y_test)
 
 if __name__ == "__main__":
     main()

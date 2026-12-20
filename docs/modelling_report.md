@@ -96,3 +96,74 @@ Champion test probabilities. False alarm INR 15, missed request INR 120.
 
 **Why:** A threshold of 0.2 costs the least (INR 6,525 vs INR 8,175 at 0.5) because it catches 38 of 85 refund requests instead of 17, and a missed request costs eight times a false alarm. Limitation: the threshold was chosen on the test set, so its cost is slightly optimistic, and 0.2 is the lowest value tested, so an even lower threshold might cost less.
 <!-- B6 end -->
+
+<!-- B7 start -->
+## B7 Regularization and interpretation
+
+Standardised features, same training data, C=0.1, liblinear solver.
+
+- L2: 0 of 40 coefficients are exactly zero.
+- L1: 27 of 40 coefficients are exactly zero. L1 removes: `order_value_inr`, `delivery_distance_km`, `promised_eta_min`, `actual_delivery_min`, `customer_age`, `customer_tenure_days`, `is_high_value_order`, `order_month`, `order_dayofweek`, `is_weekend`, `delay_ratio`, `value_per_item`, `membership_level_code`, `city_tier_Metro`, `city_tier_Tier-2`, `cuisine_category_North Indian`, `cuisine_category_South Indian`, `payment_mode_Card`, `payment_mode_Cash on Delivery`, `payment_mode_Wallet`, `weather_Clear`, `weather_Rain`, `segment_Frequent regulars`, `segment_High basket buyers`, `segment_New occasional buyers`, `distance_band_local`, `distance_band_medium`.
+
+|                               |   L2 coefficient |   L1 coefficient |
+|:------------------------------|-----------------:|-----------------:|
+| delay_min                     |           0.5381 |           1.0014 |
+| restaurant_rating             |          -0.4199 |          -0.4038 |
+| actual_delivery_min           |           0.3978 |           0.0000 |
+| orders_last_90d               |          -0.1787 |          -0.0689 |
+| delay_ratio                   |           0.1502 |           0.0000 |
+| items_count                   |           0.1463 |           0.1171 |
+| promised_eta_min              |          -0.1018 |           0.0000 |
+| payment_mode_UPI              |          -0.0954 |          -0.1252 |
+| segment_New occasional buyers |          -0.0795 |           0.0000 |
+| distance_band_long            |           0.0760 |           0.0758 |
+| avg_order_value_inr           |           0.0700 |           0.0190 |
+| customer_tenure_days          |          -0.0684 |           0.0000 |
+| order_value_inr               |          -0.0615 |           0.0000 |
+| delivery_distance_km          |          -0.0542 |           0.0000 |
+| cuisine_category_Fast Food    |           0.0505 |           0.0271 |
+| cuisine_category_Biryani      |          -0.0495 |          -0.0129 |
+| payment_mode_Cash on Delivery |           0.0491 |           0.0000 |
+| payment_mode_Card             |           0.0489 |           0.0000 |
+| is_high_value_order           |          -0.0488 |           0.0000 |
+| cuisine_category_Chinese      |           0.0474 |           0.0134 |
+| segment_Frequent regulars     |           0.0474 |           0.0000 |
+| distance_band_medium          |          -0.0454 |           0.0000 |
+| is_weekend                    |          -0.0452 |           0.0000 |
+| cuisine_category_Desserts     |          -0.0411 |          -0.0036 |
+| order_month                   |           0.0363 |           0.0000 |
+| order_hour                    |           0.0357 |           0.0102 |
+| membership_level_code         |           0.0343 |           0.0000 |
+| payment_mode_Wallet           |           0.0332 |           0.0000 |
+| distance_band_short           |           0.0311 |           0.0134 |
+| cuisine_category_South Indian |          -0.0305 |           0.0000 |
+| distance_band_local           |          -0.0252 |           0.0000 |
+| order_dayofweek               |           0.0248 |           0.0000 |
+| segment_High basket buyers    |           0.0186 |           0.0000 |
+| cuisine_category_North Indian |           0.0125 |           0.0000 |
+| weather_Clear                 |           0.0125 |           0.0000 |
+| weather_Rain                  |          -0.0125 |           0.0000 |
+| customer_age                  |           0.0117 |           0.0000 |
+| city_tier_Tier-2              |          -0.0112 |           0.0000 |
+| city_tier_Metro               |           0.0112 |           0.0000 |
+| value_per_item                |          -0.0035 |           0.0000 |
+
+### Random forest (untuned, 300 trees): out-of-bag score 0.9047
+
+|                      |   impurity importance |   permutation importance (test AUC drop) |   permutation std |
+|:---------------------|----------------------:|-----------------------------------------:|------------------:|
+| delay_min            |                0.1049 |                                   0.0337 |            0.0163 |
+| delay_ratio          |                0.1048 |                                   0.0355 |            0.0158 |
+| actual_delivery_min  |                0.0876 |                                   0.0108 |            0.0092 |
+| value_per_item       |                0.0562 |                                  -0.0084 |            0.0081 |
+| order_value_inr      |                0.0544 |                                  -0.0063 |            0.0067 |
+| avg_order_value_inr  |                0.0536 |                                  -0.0040 |            0.0066 |
+| restaurant_rating    |                0.0510 |                                   0.0212 |            0.0116 |
+| delivery_distance_km |                0.0510 |                                  -0.0076 |            0.0074 |
+| customer_tenure_days |                0.0507 |                                   0.0021 |            0.0053 |
+| promised_eta_min     |                0.0451 |                                  -0.0097 |            0.0075 |
+
+Top-10 features with no real signal by permutation: `value_per_item`, `order_value_inr`, `avg_order_value_inr`, `delivery_distance_km`, `customer_tenure_days`, `promised_eta_min`.
+
+**Interpretation:** The top features make business sense: how late the order was (delay_min, delay_ratio, actual_delivery_min) and the restaurant rating drive refund requests, and shuffling them lowers the test AUC. Order value, value per item, distance, tenure and promised ETA rank high only because they have many values to split on; permutation shows no real signal, and L1 also drops most of them, keeping 13 of 40 inputs.
+<!-- B7 end -->
