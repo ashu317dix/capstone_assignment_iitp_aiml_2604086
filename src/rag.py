@@ -6,6 +6,9 @@ import numpy as np
 
 from src.text import EMBED_DIM, embed
 
+import pandas as pd
+from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
+
 POLICIES = os.path.join("data", "raw", "policies.md")
 SECTION_STORE = os.path.join("data", "processed", "policy_store_section.jsonl")
 FIXED_STORE = os.path.join("data", "processed", "policy_store_fixed.jsonl")
@@ -87,3 +90,57 @@ def retrieve(query, k=3, store=None):
     return [{"id": store["rows"][i]["id"], "policy_id": store["rows"][i]["policy_id"],
              "policies": store["rows"][i].get("policies", [store["rows"][i]["policy_id"]]),
              "text": store["rows"][i]["text"], "score": float(scores[i])} for i in order]
+
+EVAL_QUESTIONS = [
+    ("My food reached after an hour, do I get anything for the wait?", "P01"),
+    ("How long until the money is back in my bank account after cancelling?", "P02"),
+    ("They forgot to include my raita", "P03"),
+    ("The biryani was stone cold and soggy when it arrived", "P04"),
+    ("Amount debited from my UPI but the order did not go through", "P05"),
+    ("Can I pay by cash for a 3000 rupee order?", "P06"),
+    ("I changed my mind right after placing the order, any charge?", "P07"),
+    ("Can I use two coupons together?", "P08"),
+    ("I got a new SIM and need to update my registered number", "P09"),
+    ("The app freezes whenever I open the cart", "P10"),
+    ("Do Gold members pay delivery fee on small orders?", "P11"),
+    ("Nobody solved my issue for three days, who do I talk to?", "P12"),
+]
+OUT_OF_SCOPE = ["What is the capital of Australia?", "Recommend a good laptop under 60000 rupees",
+                "How do I invest in mutual funds?"]
+
+
+def keyword_words(s):
+    return {w for w in re.findall(r"[a-z0-9]+", s.lower()) if w not in ENGLISH_STOP_WORDS}
+
+
+def keyword_retrieve(query, chunks, k=3):
+    """Baseline: score each chunk by how many distinct query words it contains (ties go to the earlier policy)."""
+    q = keyword_words(query)
+    scored = [(len(q & keyword_words(c["text"])), -i, c) for i, c in enumerate(chunks)]
+    scored.sort(key=lambda t: (-t[0], -t[1]))
+    return [{"id": c["id"], "policy_id": c["policy_id"], "policies": c.get("policies", [c["policy_id"]]),
+             "text": c["text"], "score": float(s)} for s, _, c in scored[:k]]
+
+
+def is_hit(results, target, k):
+    return any(target in r["policies"] for r in results[:k])
+
+
+def evaluate_retrieval(sec_store, fix_store, sec_chunks):
+    """hit@1 and hit@3 for semantic (section), semantic (fixed) and keyword retrieval on EVAL_QUESTIONS."""
+    counts = {m: [0, 0] for m in ("section", "fixed", "keyword")}
+    rows = []
+    for n, (q, target) in enumerate(EVAL_QUESTIONS, 1):
+        res = {"section": retrieve(q, 3, sec_store), "fixed": retrieve(q, 3, fix_store),
+               "keyword": keyword_retrieve(q, sec_chunks)}
+        row = {"#": n, "question": q, "correct": target}
+        for m, r in res.items():
+            counts[m][0] += is_hit(r, target, 1)
+            counts[m][1] += is_hit(r, target, 3)
+            top = r[0]
+            label = top["policy_id"] if m != "fixed" else f"{top['id']} ({'/'.join(top['policies'])})"
+            row[f"{m} top-1"] = f"{label} {'OK' if is_hit(r, target, 1) else 'miss'} ({top['score']:.3f})"
+        rows.append(row)
+    summary = pd.DataFrame({m: {"hit@1": f"{c[0]}/12", "hit@3": f"{c[1]}/12"} for m, c in counts.items()}).T
+    summary.index = ["Semantic, section chunks", "Semantic, fixed chunks", "Keyword baseline"]
+    return summary, pd.DataFrame(rows)
