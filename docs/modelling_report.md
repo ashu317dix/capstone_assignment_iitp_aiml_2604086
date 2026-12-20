@@ -79,3 +79,20 @@ Scoring for both searches: `average_precision`, 5-fold stratified CV on the trai
 
 **Why:** We tuned on average precision because only about 11% of orders ask for a refund, so ROC AUC can look good while many flags are wrong, and average precision rewards ranking real refunds at the top. Tuned XGBoost is the champion because it has the higher CV average precision of the two tuned models (0.4089 vs 0.3991); test scores were not used to choose. The untuned logistic regression scores about the same (0.4096), because the refund pattern is fairly simple, so it stays as the simpler baseline.
 <!-- B5 end -->
+
+<!-- B6 start -->
+## B6 Decision threshold with a cost
+
+Champion test probabilities. False alarm INR 15, missed request INR 120.
+
+|   threshold |      TP |      FP |      FN |       TN |   precision |   recall |     F1 |   cost INR |
+|------------:|--------:|--------:|--------:|---------:|------------:|---------:|-------:|-----------:|
+|      0.2000 | 38.0000 | 59.0000 | 47.0000 | 656.0000 |      0.3918 |   0.4471 | 0.4176 |  6525.0000 |
+|      0.3000 | 25.0000 | 18.0000 | 60.0000 | 697.0000 |      0.5814 |   0.2941 | 0.3906 |  7470.0000 |
+|      0.4000 | 19.0000 |  3.0000 | 66.0000 | 712.0000 |      0.8636 |   0.2235 | 0.3551 |  7965.0000 |
+|      0.5000 | 17.0000 |  1.0000 | 68.0000 | 714.0000 |      0.9444 |   0.2000 | 0.3301 |  8175.0000 |
+
+**Cheapest threshold: 0.2**, saved as `RISK_THRESHOLD = 0.2` in `src/predict.py`.
+
+**Why:** A threshold of 0.2 costs the least (INR 6,525 vs INR 8,175 at 0.5) because it catches 38 of 85 refund requests instead of 17, and a missed request costs eight times a false alarm. Limitation: the threshold was chosen on the test set, so its cost is slightly optimistic, and 0.2 is the lowest value tested, so an even lower threshold might cost less.
+<!-- B6 end -->

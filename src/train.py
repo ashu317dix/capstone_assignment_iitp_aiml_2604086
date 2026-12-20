@@ -14,6 +14,15 @@ from xgboost import XGBClassifier
 from scipy.stats import randint, uniform
 from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
 
+import os
+import re
+
+THRESHOLDS = [0.2, 0.3, 0.4, 0.5]
+PREDICT_PY = "src/predict.py"
+
+# Write 2 sentences after the run: why this threshold, and one limitation?
+THRESHOLD_NOTE = "A threshold of 0.2 costs the least (INR 6,525 vs INR 8,175 at 0.5) because it catches 38 of 85 refund requests instead of 17, and a missed request costs eight times a false alarm. Limitation: the threshold was chosen on the test set, so its cost is slightly optimistic, and 0.2 is the lowest value tested, so an even lower threshold might cost less."
+
 TUNING_SCORING = "average_precision"
 
 # Write 2 sentences after the run: why average_precision, and why this champion?
@@ -143,6 +152,42 @@ def tune_models(X_train, X_test, y_train, y_test):
     print("RF best:", gs.best_params_, "| XGB best:", xgb_best, "| champion:", champ_name)
     return champ_name, champ
 
+def set_risk_threshold(value):
+    """Write RISK_THRESHOLD = value into src/predict.py (creates the line if missing)."""
+    text = open(PREDICT_PY, encoding="utf-8").read() if os.path.exists(PREDICT_PY) else ""
+    line = f"RISK_THRESHOLD = {value}"
+    if re.search(r"^RISK_THRESHOLD = .*$", text, flags=re.M):
+        text = re.sub(r"^RISK_THRESHOLD = .*$", line, text, count=1, flags=re.M)
+    else:
+        text = line + "\n" + text
+    with open(PREDICT_PY, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+def choose_threshold(champ, X_test, y_test):
+    """B6: cost of each threshold on the champion's test probabilities; keep the cheapest."""
+    p = champ.predict_proba(X_test)[:, 1]
+    rows = []
+    for t in THRESHOLDS:
+        pred = (p >= t).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
+        rows.append({"threshold": t, "TP": tp, "FP": fp, "FN": fn, "TN": tn,
+                     "precision": precision_score(y_test, pred, zero_division=0),
+                     "recall": recall_score(y_test, pred), "F1": f1_score(y_test, pred),
+                     "cost INR": COST_FP * fp + COST_FN * fn})
+    table = pd.DataFrame(rows)
+    best_t = float(table.loc[table["cost INR"].idxmin(), "threshold"])
+    set_risk_threshold(best_t)
+
+    lines = ["## B6 Decision threshold with a cost", "",
+             f"Champion test probabilities. False alarm INR {COST_FP}, missed request INR {COST_FN}.", "",
+             table.to_markdown(index=False, floatfmt=".4f"), "",
+             f"**Cheapest threshold: {best_t}**, saved as `RISK_THRESHOLD = {best_t}` in `src/predict.py`.", "",
+             "**Why:** " + THRESHOLD_NOTE]
+    update_section("docs/modelling_report.md", "B6", lines)
+    print(table.round(4).to_string(index=False))
+    print("Best threshold:", best_t)
+    return best_t
 def main():
     X_train, X_test, y_train, y_test = load_split()
 
@@ -181,6 +226,7 @@ def main():
           "| AUC:", round(roc_auc_score(y_test, p), 6), "| cost:", cost)
     compare_models(X_train, X_test, y_train, y_test)
     champ_name, champ = tune_models(X_train, X_test, y_train, y_test)
+    best_t = choose_threshold(champ, X_test, y_test)
 
 if __name__ == "__main__":
     main()
