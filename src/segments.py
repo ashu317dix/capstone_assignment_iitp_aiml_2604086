@@ -9,8 +9,7 @@ CUSTOMER_COLS = ["orders_last_90d", "avg_order_value_inr", "customer_tenure_days
 NAMES = {0: "New occasional buyers", 1: "Frequent regulars", 2: "High basket buyers"}
 
 # Why K = 3? Write 2 to 4 sentences in your own words, using inertia and silhouette.
-K_REASON = "K = 3 has the highest silhouette (0.700), so the groups are most clearly separated; inertia drops 68% going from 2 to 3 groups but only 22% from 3 to 4, so a 4th group adds little."
-
+K_REASON = "K = 3 has the highest silhouette (0.700), so the groups are most clearly separated. Inertia drops 68% going from 2 to 3 groups but only 22% from 3 to 4, so a 4th group adds little."
 
 def customer_table(orders):
     """One row per customer with the 3 clustering inputs."""
