@@ -183,3 +183,16 @@ Champion at RISK_THRESHOLD = 0.2 on the test set.
 
 **Assessment:** The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data.
 <!-- B8 end -->
+
+<!-- B9 start -->
+## B9 Versioning
+
+`models/model_v1.pkl` = best untuned model (Logistic regression); `models/model_v2.pkl` = champion (Tuned XGBoost (RandomizedSearchCV)), saved with joblib together with the feature list. Both load with `load_model("v1")` / `load_model("v2")` in `src/predict.py`. See `models/model_registry.md`.
+
+| version   | file                | training data                               | model type                                       | key hyperparameters                                                                                               |   test ROC AUC |   test F1 @0.5 | date       |
+|:----------|:--------------------|:--------------------------------------------|:-------------------------------------------------|:------------------------------------------------------------------------------------------------------------------|---------------:|---------------:|:-----------|
+| v1        | models/model_v1.pkl | data/processed/orders_model.csv (80% train) | Logistic regression (best untuned by CV ROC AUC) | alpha=1.0, max_iter=2000                                                                                          |         0.79   |         0.3585 | 2026-12-20 |
+| v2        | models/model_v2.pkl | data/processed/orders_model.csv (80% train) | Tuned XGBoost (RandomizedSearchCV) (champion)    | max_depth=4, n_estimators=120, learning_rate=0.0188, subsample=0.7802, colsample_bytree=0.837, min_child_weight=7 |         0.7814 |         0.3301 | 2026-12-20 |
+
+Reload check: v2 loaded from disk gives identical test predictions: True.
+<!-- B9 end -->

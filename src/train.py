@@ -20,6 +20,10 @@ import re
 import sklearn
 from sklearn.inspection import permutation_importance
 
+import datetime as dt
+import joblib
+from src.predict import load_model
+
 FAIRNESS_NOTE = "The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data."
 
 REG_C = 0.1
@@ -106,6 +110,7 @@ def compare_models(X_train, X_test, y_train, y_test):
     lines += ["", "**Overfitting:** " + OVERFIT_NOTE]
     update_section("docs/modelling_report.md", "B4", lines)
     print(table.round(4).to_string())
+    return table
 
 def tune_models(X_train, X_test, y_train, y_test):
     """B5: tune random forest (grid) and XGBoost (random search); champion = best CV score."""
@@ -268,6 +273,54 @@ def fairness(champ, best_t, X_test, y_test):
     print(table.round(4).to_string())
     print("Parity gap:", round(gaps["predicted risky %"], 2), "pp | recall gap:", round(gaps["recall"], 4),
           "| precision gap:", round(gaps["precision"], 4))
+
+def key_params(model):
+    """Main settings of a model, for the registry."""
+    est = model[-1] if hasattr(model, "steps") else model
+    p = est.get_params()
+    keys = ["C", "alpha", "max_iter", "max_depth", "min_samples_leaf", "n_estimators", "learning_rate",
+            "subsample", "colsample_bytree", "min_child_weight"]
+    return ", ".join(f"{k}={float(round(p[k], 4)) if isinstance(p[k], float) else p[k]}"
+                    for k in keys if k in p and p[k] not in (None, "deprecated"))
+
+
+def save_models(cv_table, champ_name, champ, best_t, X_train, X_test, y_train, y_test):
+    """B9: save v1 (best untuned by CV ROC AUC) and v2 (champion), write the registry, check loading."""
+    features = list(X_train.columns)
+    v1_name = cv_table["CV ROC AUC mean"].idxmax()
+    v1 = make_models()[v1_name].fit(X_train, y_train)
+    os.makedirs("models", exist_ok=True)
+    joblib.dump({"model": v1, "features": features, "name": f"{v1_name} (untuned)"}, "models/model_v1.pkl")
+    joblib.dump({"model": champ, "features": features, "name": champ_name, "threshold": best_t},
+                "models/model_v2.pkl")
+
+    today = dt.date.today().isoformat()
+    rows = []
+    for version, model, label in [("v1", v1, f"{v1_name} (best untuned by CV ROC AUC)"),
+                                  ("v2", champ, f"{champ_name} (champion)")]:
+        p = model.predict_proba(X_test)[:, 1]
+        pred = (p >= 0.5).astype(int)
+        rows.append({"version": version, "file": f"models/model_{version}.pkl",
+                     "training data": "data/processed/orders_model.csv (80% train)",
+                     "model type": label, "key hyperparameters": key_params(model),
+                     "test ROC AUC": round(roc_auc_score(y_test, p), 4),
+                     "test F1 @0.5": round(f1_score(y_test, pred), 4), "date": today})
+    registry = pd.DataFrame(rows).to_markdown(index=False)
+    with open("models/model_registry.md", "w", encoding="utf-8") as f:
+        f.write("# Model registry\n\n" + registry + f"\n\nv2 is served with RISK_THRESHOLD = {best_t}.\n")
+
+    loaded = load_model("v2")
+    same = (loaded["model"].predict_proba(X_test)[:, 1] == champ.predict_proba(X_test)[:, 1]).all()
+    lines = ["## B9 Versioning", "",
+             f"`models/model_v1.pkl` = best untuned model ({v1_name}); `models/model_v2.pkl` = champion "
+             f"({champ_name}), saved with joblib together with the feature list. Both load with "
+             "`load_model(\"v1\")` / `load_model(\"v2\")` in `src/predict.py`. See `models/model_registry.md`.", "",
+             registry, "",
+             f"Reload check: v2 loaded from disk gives identical test predictions: {same}."]
+    update_section("docs/modelling_report.md", "B9", lines)
+    print(registry)
+    print("Reload check, identical predictions:", same)
+
 def main():
     X_train, X_test, y_train, y_test = load_split()
 
@@ -304,11 +357,12 @@ def main():
     print(split.to_string())
     print("Predictors:", X_train.shape[1], "| TN FP FN TP:", tn, fp, fn, tp,
           "| AUC:", round(roc_auc_score(y_test, p), 6), "| cost:", cost)
-    compare_models(X_train, X_test, y_train, y_test)
+    cv_table = compare_models(X_train, X_test, y_train, y_test)
     champ_name, champ = tune_models(X_train, X_test, y_train, y_test)
     best_t = choose_threshold(champ, X_test, y_test)
     interpret(X_train, X_test, y_train, y_test)
     fairness(champ, best_t, X_test, y_test)
+    save_models(cv_table, champ_name, champ, best_t, X_train, X_test, y_train, y_test)
 
 if __name__ == "__main__":
     main()
