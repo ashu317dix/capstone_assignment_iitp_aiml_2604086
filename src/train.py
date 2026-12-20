@@ -11,6 +11,14 @@ from sklearn.ensemble import RandomForestClassifier
 from sklearn.model_selection import StratifiedKFold, cross_val_score
 from xgboost import XGBClassifier
 
+from scipy.stats import randint, uniform
+from sklearn.model_selection import GridSearchCV, RandomizedSearchCV
+
+TUNING_SCORING = "average_precision"
+
+# Write 2 sentences after the run: why average_precision, and why this champion?
+TUNING_NOTE = "We tuned on average precision because only about 11% of orders ask for a refund, so ROC AUC can look good while many flags are wrong, and average precision rewards ranking real refunds at the top. Tuned XGBoost is the champion because it has the higher CV average precision of the two tuned models (0.4089 vs 0.3991); test scores were not used to choose. The untuned logistic regression scores about the same (0.4096), because the refund pattern is fairly simple, so it stays as the simpler baseline."
+
 RS = 42
 
 # Write 2 sentences after you see the table: which model overfits, and how you can tell?
@@ -85,6 +93,56 @@ def compare_models(X_train, X_test, y_train, y_test):
     update_section("docs/modelling_report.md", "B4", lines)
     print(table.round(4).to_string())
 
+def tune_models(X_train, X_test, y_train, y_test):
+    """B5: tune random forest (grid) and XGBoost (random search); champion = best CV score."""
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RS)
+
+    rf_grid = {"max_depth": [4, 8, 12], "min_samples_leaf": [1, 5, 20]}
+    gs = GridSearchCV(RandomForestClassifier(n_estimators=300, random_state=RS, n_jobs=-1),
+                      rf_grid, scoring=TUNING_SCORING, cv=cv).fit(X_train, y_train)
+
+    xgb_space = {"max_depth": randint(2, 7), "learning_rate": uniform(0.01, 0.19),
+                 "n_estimators": randint(100, 501), "subsample": uniform(0.6, 0.4),
+                 "colsample_bytree": uniform(0.6, 0.4), "min_child_weight": randint(1, 11)}
+    rs = RandomizedSearchCV(XGBClassifier(random_state=RS, eval_metric="logloss", n_jobs=4),
+                            xgb_space, n_iter=20, scoring=TUNING_SCORING, cv=cv,
+                            random_state=RS).fit(X_train, y_train)
+
+    lr = make_models()["Logistic regression"]
+    lr_score = cross_val_score(lr, X_train, y_train, cv=cv, scoring=TUNING_SCORING).mean()
+    lr.fit(X_train, y_train)
+
+    cands = {"Tuned random forest (GridSearchCV)": (gs.best_estimator_, gs.best_score_),
+             "Tuned XGBoost (RandomizedSearchCV)": (rs.best_estimator_, rs.best_score_),
+             "Logistic regression (untuned)": (lr, lr_score)}
+    rows = []
+    for name, (est, score) in cands.items():
+        p = est.predict_proba(X_test)[:, 1]
+        pred = (p >= 0.5).astype(int)
+        rows.append({"model": name, f"CV {TUNING_SCORING}": score,
+                     "test precision": precision_score(y_test, pred, zero_division=0),
+                     "test recall": recall_score(y_test, pred), "test F1": f1_score(y_test, pred),
+                     "test ROC AUC": roc_auc_score(y_test, p)})
+    table = pd.DataFrame(rows).set_index("model")
+    tuned = table.loc[[n for n in table.index if n.startswith("Tuned")]]
+    champ_name = tuned[f"CV {TUNING_SCORING}"].idxmax()
+    champ = cands[champ_name][0]
+    xgb_best = {k: (float(round(v, 4)) if isinstance(v, float) else v) for k, v in rs.best_params_.items()}
+
+    lines = ["## B5 Tuning", "",
+             f"Scoring for both searches: `{TUNING_SCORING}`, 5-fold stratified CV on the training part.", "",
+             f"- Random forest GridSearchCV over {rf_grid}: {len(gs.cv_results_['params'])} combinations "
+             f"x 5 folds = {5 * len(gs.cv_results_['params'])} fits. Best: `{gs.best_params_}`",
+             f"- XGBoost RandomizedSearchCV, n_iter=20: 20 combinations x 5 folds = 100 fits. Best: `{xgb_best}`", "",
+             table.to_markdown(floatfmt=".4f"), "",
+             f"**Champion: {champ_name}** (highest CV {TUNING_SCORING} of the two tuned models; "
+             "test scores were not used to choose).", "",
+             "**Why:** " + TUNING_NOTE]
+    update_section("docs/modelling_report.md", "B5", lines)
+    print(table.round(4).to_string())
+    print("RF best:", gs.best_params_, "| XGB best:", xgb_best, "| champion:", champ_name)
+    return champ_name, champ
+
 def main():
     X_train, X_test, y_train, y_test = load_split()
 
@@ -122,6 +180,7 @@ def main():
     print("Predictors:", X_train.shape[1], "| TN FP FN TP:", tn, fp, fn, tp,
           "| AUC:", round(roc_auc_score(y_test, p), 6), "| cost:", cost)
     compare_models(X_train, X_test, y_train, y_test)
+    champ_name, champ = tune_models(X_train, X_test, y_train, y_test)
 
 if __name__ == "__main__":
     main()

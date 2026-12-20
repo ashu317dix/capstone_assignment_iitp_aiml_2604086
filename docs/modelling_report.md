@@ -60,3 +60,22 @@ Test metrics use threshold 0.5. CV is 5-fold stratified (shuffle=True, random_st
 
 **Overfitting:** Random forest and XGBoost both overfit: they score a perfect 1.000 ROC AUC on the training data but only 0.739 and 0.712 in cross-validation, gaps of 0.26 and 0.29, so they memorised the training orders. Logistic regression does not overfit, with train 0.788 and CV 0.763, a gap of only 0.025, and it also has the best CV score of the three.
 <!-- B4 end -->
+
+<!-- B5 start -->
+## B5 Tuning
+
+Scoring for both searches: `average_precision`, 5-fold stratified CV on the training part.
+
+- Random forest GridSearchCV over {'max_depth': [4, 8, 12], 'min_samples_leaf': [1, 5, 20]}: 9 combinations x 5 folds = 45 fits. Best: `{'max_depth': 4, 'min_samples_leaf': 5}`
+- XGBoost RandomizedSearchCV, n_iter=20: 20 combinations x 5 folds = 100 fits. Best: `{'colsample_bytree': 0.837, 'learning_rate': 0.0188, 'max_depth': 4, 'min_child_weight': 7, 'n_estimators': 120, 'subsample': 0.7802}`
+
+| model                              |   CV average_precision |   test precision |   test recall |   test F1 |   test ROC AUC |
+|:-----------------------------------|-----------------------:|-----------------:|--------------:|----------:|---------------:|
+| Tuned random forest (GridSearchCV) |                 0.3991 |           1.0000 |        0.1765 |    0.3000 |         0.7851 |
+| Tuned XGBoost (RandomizedSearchCV) |                 0.4089 |           0.9444 |        0.2000 |    0.3301 |         0.7814 |
+| Logistic regression (untuned)      |                 0.4096 |           0.9048 |        0.2235 |    0.3585 |         0.7900 |
+
+**Champion: Tuned XGBoost (RandomizedSearchCV)** (highest CV average_precision of the two tuned models; test scores were not used to choose).
+
+**Why:** We tuned on average precision because only about 11% of orders ask for a refund, so ROC AUC can look good while many flags are wrong, and average precision rewards ranking real refunds at the top. Tuned XGBoost is the champion because it has the higher CV average precision of the two tuned models (0.4089 vs 0.3991); test scores were not used to choose. The untuned logistic regression scores about the same (0.4096), because the refund pattern is fairly simple, so it stays as the simpler baseline.
+<!-- B5 end -->
