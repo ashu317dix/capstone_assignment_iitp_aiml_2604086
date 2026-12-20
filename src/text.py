@@ -20,6 +20,10 @@ from sklearn.pipeline import Pipeline
 
 from functools import lru_cache
 
+import json
+
+ROUTER = os.path.join("models", "ticket_router.json")
+
 EMBED_MODEL = "all-MiniLM-L6-v2"
 EMBED_DIM = 384
 MLP_MODEL = os.path.join("models", "ticket_mlp_v1.pt")
@@ -176,3 +180,54 @@ def train_mlp(tk, epochs=200, lr=1e-3, weight_decay=1e-4):
     torch.save(net.state_dict(), MLP_MODEL)
     tab, macro_f1 = per_class_metrics(y_te_labels, pred)
     return net, tab, macro_f1, pd.DataFrame(loss_rows), train_acc, test_acc, E.shape
+
+
+@lru_cache(maxsize=1)
+def _router():
+    with open(ROUTER, encoding="utf-8") as f:
+        return json.load(f)
+
+
+@lru_cache(maxsize=1)
+def _tfidf_pipeline():
+    return joblib.load(TFIDF_MODEL)
+
+
+@lru_cache(maxsize=1)
+def _mlp():
+    import torch
+    net = build_mlp()
+    net.load_state_dict(torch.load(MLP_MODEL, map_location="cpu"))
+    net.eval()
+    return net
+
+
+def classify_ticket(text):
+    """Return (category, confidence) for one ticket, using the classifier chosen in C6."""
+    if _router().get("chosen") == "mlp":
+        import torch
+        with torch.no_grad():
+            logits = _mlp()(torch.tensor(embed([light_clean(text)]), dtype=torch.float32))
+            p = torch.softmax(logits, dim=1).numpy()[0]
+    else:
+        pipe = _tfidf_pipeline()
+        probs = pipe.predict_proba([text])[0]
+        order = list(pipe.classes_)
+        p = np.array([probs[order.index(c)] for c in CATEGORIES])
+    i = int(np.argmax(p))
+    return CATEGORIES[i], float(p[i])
+
+
+def compare_and_route(tk):
+    """C6: per-category F1 of both classifiers; choose MLP only if clearly better (by > 0.01)."""
+    _, tab1, mf1, _ = train_tfidf_classifier(tk)
+    _, tab2, mf2, *_ = train_mlp(tk)
+    chosen = "mlp" if mf2 > mf1 + 0.01 else "tfidf"
+    with open(ROUTER, "w", encoding="utf-8") as f:
+        json.dump({"chosen": chosen, "tfidf_macro_f1": mf1, "mlp_macro_f1": mf2}, f, indent=2)
+    _router.cache_clear()
+    _tfidf_pipeline.cache_clear()
+    _mlp.cache_clear()
+    comp = pd.DataFrame({"TF-IDF + LR": tab1["f1-score"], "Embeddings + MLP": tab2["f1-score"]})
+    comp.loc["macro-F1"] = [mf1, mf2]
+    return comp, chosen
