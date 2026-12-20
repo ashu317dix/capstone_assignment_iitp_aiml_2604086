@@ -22,3 +22,23 @@ K-means with random_state=42 and n_init=20. Refund rates describe groups after f
 | New occasional buyers |         366 |             2.221 |               325.948 |                 60.986 |      675 |             11.407 |
 
 orders_model.csv: 4000 rows, 0 missing segments.
+
+<!-- B2-B3 start -->
+## B2 Split
+
+80/20 split stratified by refund_requested, random_state=42. Predictors: 40.
+
+|       |   no_request |   request |   total |   request_share_pct |
+|:------|-------------:|----------:|--------:|--------------------:|
+| train |         2858 |       342 |    3200 |             10.6875 |
+| test  |          715 |        85 |     800 |             10.625  |
+
+## B3 Baseline (StandardScaler + LogisticRegression, threshold 0.5)
+
+- Always predicting 'no request' is 89.375% accurate but finds 0 of 85 requests.
+- Confusion matrix: TN=713, FP=2, FN=66, TP=19
+- Precision 0.9048, recall 0.2235, F1 0.358491, ROC AUC 0.789996
+- Illustrative cost: INR 15 x 2 + INR 120 x 66 = INR 7950; always 'no request' costs INR 10200
+
+**Why accuracy alone is not enough:** Only about 11% of orders ask for a refund, so a model that always says 'no refund' is 89.4% accurate yet catches 0 of the 85 requests, and our baseline still catches only 19 (recall 22%). Since a missed request costs INR 120, eight times a false alarm at INR 15, we judge models on recall and cost, not accuracy.
+<!-- B2-B3 end -->
