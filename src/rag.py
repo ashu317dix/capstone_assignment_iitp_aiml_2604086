@@ -9,11 +9,13 @@ from src.text import EMBED_DIM, embed
 import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS
 
+from src.llm import REFUSAL, build_prompt, mock_llm
+
 POLICIES = os.path.join("data", "raw", "policies.md")
 SECTION_STORE = os.path.join("data", "processed", "policy_store_section.jsonl")
 FIXED_STORE = os.path.join("data", "processed", "policy_store_fixed.jsonl")
 FIXED_SIZE = 200
-
+MIN_SCORE = 0.214
 
 def read_handbook(path=POLICIES):
     with open(path, encoding="utf-8") as f:
@@ -144,3 +146,23 @@ def evaluate_retrieval(sec_store, fix_store, sec_chunks):
     summary = pd.DataFrame({m: {"hit@1": f"{c[0]}/12", "hit@3": f"{c[1]}/12"} for m, c in counts.items()}).T
     summary.index = ["Semantic, section chunks", "Semantic, fixed chunks", "Keyword baseline"]
     return summary, pd.DataFrame(rows)
+
+def answer(query, store=None, min_score=None):
+    """Retrieve top chunks; refuse if the best score is below MIN_SCORE, else answer with mock_llm.
+    Returns {answer, sources, top1_score}."""
+    min_score = MIN_SCORE if min_score is None else min_score
+    hits = retrieve(query, k=3, store=store)
+    ok = bool(hits) and hits[0]["score"] >= min_score
+    chunks = [{"id": h["policy_id"], "text": h["text"]} for h in hits] if ok else []
+    return {"answer": mock_llm(build_prompt(query, chunks)),
+            "sources": [h["policy_id"] for h in hits] if ok else [],
+            "top1_score": hits[0]["score"] if hits else 0.0}
+
+
+def set_min_score(value, path=__file__):
+    """Write the chosen MIN_SCORE into this file."""
+    with open(path, encoding="utf-8") as f:
+        src = f.read()
+    src = re.sub(r"^MIN_SCORE = [0-9.]+", f"MIN_SCORE = {value}", src, count=1, flags=re.M)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(src)
