@@ -18,6 +18,12 @@ from sklearn.metrics import classification_report, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 
+from functools import lru_cache
+
+EMBED_MODEL = "all-MiniLM-L6-v2"
+EMBED_DIM = 384
+MLP_MODEL = os.path.join("models", "ticket_mlp_v1.pt")
+
 RS = 42
 TFIDF_MODEL = os.path.join("models", "ticket_tfidf_v1.pkl")
 
@@ -110,3 +116,63 @@ def train_tfidf_classifier(tk):
     pred = pipe.predict(X_te)
     tab, macro_f1 = per_class_metrics(y_te, pred)
     return pipe, tab, macro_f1, confusion_table(y_te, pred)
+
+@lru_cache(maxsize=1)
+def get_encoder():
+    """Load the sentence-embedding model once (downloaded the first time, then cached)."""
+    from sentence_transformers import SentenceTransformer
+    return SentenceTransformer(EMBED_MODEL)
+
+
+def embed(texts):
+    """Encode a list of strings into an (n, 384) array."""
+    vecs = get_encoder().encode(list(texts), batch_size=64, show_progress_bar=False, convert_to_numpy=True)
+    assert vecs.shape[1] == EMBED_DIM, f"expected {EMBED_DIM} columns, got {vecs.shape[1]}"
+    return vecs
+
+
+def build_mlp(n_classes=len(CATEGORIES), hidden=128, dropout=0.3):
+    import torch.nn as nn
+    return nn.Sequential(nn.Linear(EMBED_DIM, hidden), nn.ReLU(), nn.Dropout(dropout),
+                         nn.Linear(hidden, n_classes))
+
+
+def train_mlp(tk, epochs=200, lr=1e-3, weight_decay=1e-4):
+    """C5: embeddings + small PyTorch network on the same 80/20 split; saved to models/."""
+    import torch
+    import torch.nn as nn
+    tr, te = split_tickets(tk)
+    texts, labels = tk["ticket_text"].tolist(), tk["category"].tolist()
+    E = embed([light_clean(t) for t in texts])
+    y_all = np.array([CATEGORIES.index(c) for c in labels])
+    X_tr, y_tr = torch.tensor(E[tr], dtype=torch.float32), torch.tensor(y_all[tr])
+    X_te, y_te = torch.tensor(E[te], dtype=torch.float32), torch.tensor(y_all[te])
+
+    torch.manual_seed(RS)
+    net = build_mlp()
+    loss_fn = nn.CrossEntropyLoss()
+    opt = torch.optim.Adam(net.parameters(), lr=lr, weight_decay=weight_decay)
+    loss_rows = []
+    for epoch in range(1, epochs + 1):
+        net.train()
+        opt.zero_grad()                 # 1. clear gradients
+        logits = net(X_tr)              # 2. forward pass
+        loss = loss_fn(logits, y_tr)    # 3. loss
+        loss.backward()                 # 4. backward pass
+        opt.step()                      # 5. update weights
+        if epoch % 10 == 0:
+            net.eval()
+            with torch.no_grad():
+                test_loss = loss_fn(net(X_te), y_te).item()
+            loss_rows.append({"epoch": epoch, "train loss": loss.item(), "test loss (monitor only)": test_loss})
+
+    net.eval()
+    with torch.no_grad():
+        pred = [CATEGORIES[i] for i in net(X_te).argmax(1).tolist()]
+        train_acc = (net(X_tr).argmax(1) == y_tr).float().mean().item()
+    y_te_labels = [labels[i] for i in te]
+    test_acc = float(np.mean(np.array(pred) == np.array(y_te_labels)))
+    os.makedirs("models", exist_ok=True)
+    torch.save(net.state_dict(), MLP_MODEL)
+    tab, macro_f1 = per_class_metrics(y_te_labels, pred)
+    return net, tab, macro_f1, pd.DataFrame(loss_rows), train_acc, test_acc, E.shape
