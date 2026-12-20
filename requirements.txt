@@ -10,3 +10,4 @@ tabulate==0.10.0
 threadpoolctl==3.8.0
 tzdata==2026.6
 xgboost-cpu==3.4.1
+nltk

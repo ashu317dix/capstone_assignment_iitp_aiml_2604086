@@ -1,7 +1,6 @@
 import os
 from src.data import read_orders, read_tickets, audit_orders, clean_orders
 from src.features import build_features
-# Write the two cleaning notes below in your own words.
 CLEANING_NOTES = [
     "Trade-off of median filling: filling every gap with the same middle value is simple and not thrown off by extremes, but it makes the data look less varied than it really is and can hide differences between groups",
     "Data limitation (ORD003542): it's a cash-on-delivery order worth ₹8,303, but policy P06 says cash orders are capped at ₹2,000. We keep it as it is and report it, rather than changing the data to fit the rule",
