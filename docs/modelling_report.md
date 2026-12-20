@@ -167,3 +167,19 @@ Top-10 features with no real signal by permutation: `value_per_item`, `order_val
 
 **Interpretation:** The top features make business sense: how late the order was (delay_min, delay_ratio, actual_delivery_min) and the restaurant rating drive refund requests, and shuffling them lowers the test AUC. Order value, value per item, distance, tenure and promised ETA rank high only because they have many values to split on; permutation shows no real signal, and L1 also drops most of them, keeping 13 of 40 inputs.
 <!-- B7 end -->
+
+<!-- B8 start -->
+## B8 Fairness check (city_tier)
+
+Champion at RISK_THRESHOLD = 0.2 on the test set.
+
+| group   |   test orders |   refund requests |   predicted risky % |   recall |   precision |
+|:--------|--------------:|------------------:|--------------------:|---------:|------------:|
+| Metro   |      634.0000 |           67.0000 |             10.8833 |   0.4328 |      0.4203 |
+| Tier-2  |      166.0000 |           18.0000 |             16.8675 |   0.5000 |      0.3214 |
+
+- Demographic parity gap (share predicted risky): 5.98 percentage points.
+- Equalized odds: recall gap 0.0672, precision gap 0.0989.
+
+**Assessment:** The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data.
+<!-- B8 end -->

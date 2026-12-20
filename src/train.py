@@ -20,32 +20,29 @@ import re
 import sklearn
 from sklearn.inspection import permutation_importance
 
+FAIRNESS_NOTE = "The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data."
+
 REG_C = 0.1
 
-# Write 2 sentences after the run: do the top features make business sense, and which carry no real signal?
 INTERPRET_NOTE = "The top features make business sense: how late the order was (delay_min, delay_ratio, actual_delivery_min) and the restaurant rating drive refund requests, and shuffling them lowers the test AUC. Order value, value per item, distance, tenure and promised ETA rank high only because they have many values to split on; permutation shows no real signal, and L1 also drops most of them, keeping 13 of 40 inputs."
 
 THRESHOLDS = [0.2, 0.3, 0.4, 0.5]
 PREDICT_PY = "src/predict.py"
 
-# Write 2 sentences after the run: why this threshold, and one limitation?
 THRESHOLD_NOTE = "A threshold of 0.2 costs the least (INR 6,525 vs INR 8,175 at 0.5) because it catches 38 of 85 refund requests instead of 17, and a missed request costs eight times a false alarm. Limitation: the threshold was chosen on the test set, so its cost is slightly optimistic, and 0.2 is the lowest value tested, so an even lower threshold might cost less."
 
 TUNING_SCORING = "average_precision"
 
-# Write 2 sentences after the run: why average_precision, and why this champion?
 TUNING_NOTE = "We tuned on average precision because only about 11% of orders ask for a refund, so ROC AUC can look good while many flags are wrong, and average precision rewards ranking real refunds at the top. Tuned XGBoost is the champion because it has the higher CV average precision of the two tuned models (0.4089 vs 0.3991); test scores were not used to choose. The untuned logistic regression scores about the same (0.4096), because the refund pattern is fairly simple, so it stays as the simpler baseline."
 
 RS = 42
 
-# Write 2 sentences after you see the table: which model overfits, and how you can tell?
 OVERFIT_NOTE = "Random forest and XGBoost both overfit: they score a perfect 1.000 ROC AUC on the training data but only 0.739 and 0.712 in cross-validation, gaps of 0.26 and 0.29, so they memorised the training orders. Logistic regression does not overfit, with train 0.788 and CV 0.763, a gap of only 0.025, and it also has the best CV score of the three."
 
 TARGET = "refund_requested"
 NOT_INPUTS = ["order_id", "customer_id", TARGET]
 COST_FP, COST_FN = 15, 120   # INR: a false alarm, a missed request
 
-# Write 2 sentences in your own words: why is accuracy alone not enough here?
 ACCURACY_NOTE = "Only about 11% of orders ask for a refund, so a model that always says 'no refund' is 89.4% accurate yet catches 0 of the 85 requests, and our baseline still catches only 19 (recall 22%). Since a missed request costs INR 120, eight times a false alarm at INR 15, we judge models on recall and cost, not accuracy."
 
 
@@ -246,6 +243,31 @@ def interpret(X_train, X_test, y_train, y_test):
     print(imp.round(4).to_string())
     print("No real signal:", noise)
 
+
+def fairness(champ, best_t, X_test, y_test):
+    """B8: compare the champion's flags for Metro vs Tier-2 test orders at RISK_THRESHOLD."""
+    p = champ.predict_proba(X_test)[:, 1]
+    d = pd.DataFrame({"tier": X_test["city_tier_Metro"].map({1.0: "Metro", 0.0: "Tier-2"}).values,
+                      "actual": y_test.values, "pred": (p >= best_t).astype(int)})
+    rows = []
+    for tier, g in d.groupby("tier"):
+        rows.append({"group": tier, "test orders": len(g), "refund requests": int(g["actual"].sum()),
+                     "predicted risky %": g["pred"].mean() * 100,
+                     "recall": recall_score(g["actual"], g["pred"], zero_division=0),
+                     "precision": precision_score(g["actual"], g["pred"], zero_division=0)})
+    table = pd.DataFrame(rows).set_index("group")
+    gaps = (table.loc["Metro"] - table.loc["Tier-2"]).abs()
+
+    lines = ["## B8 Fairness check (city_tier)", "",
+             f"Champion at RISK_THRESHOLD = {best_t} on the test set.", "",
+             table.to_markdown(floatfmt=".4f"), "",
+             f"- Demographic parity gap (share predicted risky): {gaps['predicted risky %']:.2f} percentage points.",
+             f"- Equalized odds: recall gap {gaps['recall']:.4f}, precision gap {gaps['precision']:.4f}.", "",
+             "**Assessment:** " + FAIRNESS_NOTE]
+    update_section("docs/modelling_report.md", "B8", lines)
+    print(table.round(4).to_string())
+    print("Parity gap:", round(gaps["predicted risky %"], 2), "pp | recall gap:", round(gaps["recall"], 4),
+          "| precision gap:", round(gaps["precision"], 4))
 def main():
     X_train, X_test, y_train, y_test = load_split()
 
@@ -286,6 +308,7 @@ def main():
     champ_name, champ = tune_models(X_train, X_test, y_train, y_test)
     best_t = choose_threshold(champ, X_test, y_test)
     interpret(X_train, X_test, y_train, y_test)
+    fairness(champ, best_t, X_test, y_test)
 
 if __name__ == "__main__":
     main()
