@@ -12,10 +12,11 @@ import httpx
 import numpy as np
 import pandas as pd
 
-from src.serve import MODEL_VERSION, predict_batch, predict_one
+from src.serve import MODEL_VERSION
+from src.predict import predict_batch, predict_one
 
 HOST, PORT = "127.0.0.1", 8000
-START_CMD = f"uvicorn app:app --host {HOST} --port {PORT}"
+START_CMD = f"python -m uvicorn app:app --host {HOST} --port {PORT}"
 BASE = f"http://{HOST}:{PORT}"
 REPORT = os.path.join("docs", "api_log.md")
 ORDERS_CLEAN = os.path.join("data", "processed", "orders_clean.csv")
@@ -35,7 +36,7 @@ def _requests():
         ("POST", "/predict-risk", _order(1)),
         ("POST", "/predict-risk", _order(2)),
         ("POST", "/predict-risk", bad_order),
-        ("POST", "/triage", {"text": "my order has not arrived and it is very late"}),
+        ("POST", "/triage", {"text": "my order has not arrived and it is late"}),
         ("POST", "/triage", {"text": "money was debited from my UPI but the payment failed"}),
         ("POST", "/triage", {"text": "the app keeps crashing when I open the cart"}),
         ("POST", "/triage", {"text": ""}),
@@ -46,13 +47,6 @@ def _requests():
                           "session_id": "demo-1"}),
         ("POST", "/ask", {"message": "Where is my order?"}),
     ]
-
-
-def _short(resp_json):
-    """Keep the log readable: the /ask trace is summarised to its actions."""
-    if isinstance(resp_json, dict) and "trace" in resp_json:
-        resp_json = dict(resp_json, trace=[t["action"] for t in resp_json["trace"]])
-    return json.dumps(resp_json, indent=1, default=str)
 
 
 def _wait_for_server(proc, seconds=60):
@@ -89,10 +83,12 @@ def timing_section():
         f"| predict_batch, one call | {n} | {batch_ms:.1f} | {batch_ms / n:.4f} |", "",
         f"Largest difference between predict_one and predict_batch on the first 100 orders: {max_diff:.2e} "
         "(must be below 1e-9).", "",
-        "Batch scoring is far cheaper per order because the model and feature steps run once for the whole table. "
-        "Use batch for the nightly risk list that the refunds team works through in the morning, and for "
-        "re-scoring after a retrain. Use real-time scoring when a customer opens a chat or raises a ticket and "
-        "the agent needs the risk of that one order within the conversation. Real-time costs about "
+        "- Batch scoring runs the model and feature steps once for the whole table.",
+        "- Use batch for the nightly risk list that the refunds team works through in the morning, and for "
+        "re-scoring after a retrain.",
+        "- Use real-time scoring when a customer opens a chat or raises a ticket and "
+        "the agent needs the risk of that one order within the conversation.",
+        "- Real-time costs about "
         f"{one_ms:.0f} ms per order here, which is fine at chat speed; batch is the right mode when thousands "
         "of orders are scored together and nobody is waiting on any single answer.", ""]
 
@@ -113,7 +109,7 @@ def main():
                 lines += [f"### {i}. {method} {path}  ->  HTTP {r.status_code} in {ms:.1f} ms", ""]
                 if body is not None:
                     lines += ["Request:", "```json", json.dumps(body, indent=1, default=str), "```"]
-                lines += ["Response:", "```json", _short(r.json()), "```", ""]
+                lines += ["Response:", "```json", json.dumps(r.json(), indent=1, default=str), "```", ""]
     finally:
         proc.terminate()
         proc.wait(timeout=10)

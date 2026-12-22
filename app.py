@@ -18,8 +18,8 @@ from pydantic import BaseModel, Field
 
 from src.agent import run_agent
 from src.memory import Memory
-from src.predict import RISK_THRESHOLD
-from src.serve import MODEL_VERSION, predict_one
+from src.predict import RISK_THRESHOLD, predict_one
+from src.serve import MODEL_VERSION
 from src.text import classify_ticket
 
 app = FastAPI(title="Swiggy Care Copilot", version="1.0.0")

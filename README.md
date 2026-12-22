@@ -15,9 +15,9 @@ A care team at a food-delivery company gets thousands of orders and tickets a da
 | C | Cleans ticket text and routes each ticket to one of 6 categories | `src/text.py`, `src/text_report.py`, `docs/text_report.md` |
 | D | Searches the policy handbook and answers with a citation, or refuses | `src/rag.py`, `src/llm.py`, `src/rag_report.py`, `prompts/system_prompt.md`, `docs/rag_report.md` |
 | E | A tool-using agent with conversation memory | `src/tools.py`, `src/memory.py`, `src/agent.py`, `docs/agent_report.md` |
-| F | A FastAPI service with four endpoints, plus timings | `app.py`, `src/serve.py`, `src/api_log.py`, `docs/api_log.md` |
+| F | A FastAPI service with four endpoints, plus timings | `app.py`, `src/predict.py`, `src/serve.py`, `src/api_log.py`, `docs/api_log.md` |
 
-No paid API is used. Answers come from `mock_llm` in `src/llm.py`, a deterministic stand-in for a language model. Embeddings use the public `all-MiniLM-L6-v2` model (384 dimensions), downloaded once from the Hugging Face model hub and cached. Every random step uses `random_state=42`.
+No paid API is used. Answers come from `mock_llm` in `src/llm.py`, a deterministic stand-in for a language model. Embeddings use the public `all-MiniLM-L6-v2` model (384 dimensions), downloaded once from the Hugging Face model hub and cached. The supplied generator uses seed 2604. The train/test split uses seed 42.
 
 ## Setup
 
@@ -34,9 +34,10 @@ The first run of Part C, D or E downloads the embedding model (about 90 MB), so 
 
 ## How to reproduce
 
-Run from the repository root, in this order. Each step prints its results and rewrites its report in `docs/`.
+Run from the repository root, in this order. Use a fresh copy to rebuild everything. Skip the first command if the supplied raw files are already present.
 
 ```bash
+python src/generate_data.py    # Only for a fresh rebuild of data/raw/
 python -m src.audit_report    # Part A: audit, clean, features -> data/processed/orders_clean.csv, orders_features.csv, docs/data_audit.md
 python -m src.eda             # Part A: exploration -> docs/eda_findings.md
 python -m src.segments        # Part B: customer segments -> data/processed/orders_model.csv, models/segmenter.pkl
@@ -74,18 +75,22 @@ Python 3.13.0, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, xgboost-cpu 3.4.1
 
 ## Results summary
 
-- **Data (A):** 4,080 raw rows, 80 exact duplicates removed, 4,000 orders kept with 0 missing values; 410 high-value orders (10.25%) flagged by IQR fences, not deleted. Refund rate 10.7% (427 of 4,000); rainy days 14.7% vs 9.7% on clear days.
-- **Segments (B):** K = 3 (silhouette 0.700): New occasional buyers, Frequent regulars, High basket buyers.
-- **Refund risk (B):** champion v2 is a tuned XGBoost chosen on CV average precision (0.4089); test ROC AUC 0.7814. The logistic-regression baseline v1 has test ROC AUC 0.790. Random forest and untuned XGBoost overfit (train 1.000 vs CV 0.739 / 0.712). Served threshold 0.2, the cheapest under the cost FP = INR 15, FN = INR 120: it catches 38 of 85 test refunds at a cost of INR 6,525, against 17 and INR 8,175 at 0.5.
-- **Ticket triage (C):** TF-IDF + logistic regression macro-F1 0.9500; sentence embeddings + MLP macro-F1 0.9778, so the router uses the MLP.
-- **Policy answers (D):** 12 section chunks; hit@1 10 of 12 for section and fixed-size chunks against 5 of 12 for keyword search. MIN_SCORE 0.214 gives 10 of 12 correct answers, 0 wrongly refused, and refuses all 3 out-of-scope questions.
-- **Agent (E):** all 8 tool scenarios give the expected delay, compensation and tool calls (for example ORD000266: 104 minutes late, INR 100 under P01); the 12-turn script keeps the customer's name and order after older turns leave the 150-word buffer.
-- **API (F):** four endpoints with input validation (bad order, blank ticket and missing session id all return 422). One order takes about 14.8 ms; a batch of 4,000 takes 53 ms (0.013 ms per order), about 1,100 times cheaper per order, with identical scores.
+| Part | Method | Result |
+|---|---|---|
+| B | Tuned XGBoost | CV average precision 0.4089, test ROC AUC 0.7814 |
+| B | Threshold 0.5 | Precision 0.9444, recall 0.2000, F1 0.3301, cost INR 8,175 |
+| B | Threshold 0.2 | Precision 0.3918, recall 0.4471, F1 0.4176, cost INR 6,525 |
+| C | TF-IDF + logistic regression | Macro-F1 0.9500 |
+| C | Sentence embeddings + MLP | Macro-F1 0.9778 |
+| D | Semantic, section chunks | Hit@1 10/12 (83.3%), hit@3 11/12 (91.7%) |
+| D | Semantic, fixed chunks | Hit@1 10/12 (83.3%), hit@3 11/12 (91.7%) |
+| D | Keyword search | Hit@1 5/12 (41.7%), hit@3 8/12 (66.7%) |
 
 ## Model card
 
 - **Model:** `models/model_v2.pkl`, tuned XGBoost classifier (max_depth 4, 120 trees, learning rate 0.0188, min_child_weight 7), version v2 in `models/model_registry.md`.
 - **Intended use:** rank today's orders by the chance that the customer asks for a refund, so the care team can reach out first. It supports a human decision; it never refuses or approves a refund by itself.
+- **Human review:** A care team member must check each high-risk order before any refund decision.
 - **Not for:** judging individual customers, pricing, or any decision about a customer's account.
 - **Training data:** 3,200 synthetic orders (80 percent stratified split); 40 inputs built from delivery delay, ratings, order and customer history, city tier, cuisine, payment mode, weather, distance band and customer segment.
 - **Performance:** test ROC AUC 0.7814; at threshold 0.2 it catches 38 of 85 refunds (recall 0.45) at the cost of more false alarms (see the cost table in `docs/modelling_report.md`).
@@ -102,7 +107,7 @@ Python 3.13.0, numpy 2.5.5, pandas 3.1.2, scikit-learn 1.10.0, xgboost-cpu 3.4.1
 | Ticket routing | Share of tickets classified with confidence below 0.4 | Above 25 percent: label a fresh sample and retrain the classifier |
 | Policy answers | Refusal rate of the policy assistant, and the median top-1 score | Refusals above 20 percent, or the median score drops by 0.1: check for new policy topics and rebuild the store |
 
-Retraining reruns `src.segments` and `src.train`, writes the next version (v3) to `models/` and adds a row to `models/model_registry.md`; the API switches only after the new version beats the old one on the same held-out data.
+The current training script writes v1 and v2. For a future retrain, save a separate v3 and record it in the registry. Review its performance on fresh data before switching the API.
 
 ## Versioning (Git vs DVC)
 
@@ -110,13 +115,13 @@ Git holds the code, reports, prompts, the small raw CSVs and the model files, wh
 
 ## Responsible AI checklist
 
-| # | Item | Status | Where |
-|---|---|---|---|
-| 1 | Fairness checked across a sensitive grouping (city tier) | Met | `docs/modelling_report.md` fairness section |
-| 2 | Model supports a human decision and never acts on money by itself | Met | `src/agent.py` (reports P01 compensation, pays nothing), model card above |
-| 3 | Answers are grounded in the policy text and cite a policy ID | Met | `src/llm.py`, `prompts/system_prompt.md` |
-| 4 | Out-of-scope questions are refused, not guessed | Met | `docs/rag_report.md`, `src/rag.py` (MIN_SCORE) |
-| 5 | Hallucination check on generated answers | Met | `docs/rag_report.md` |
-| 6 | Input validation on every API endpoint | Met | `app.py` (pydantic), `docs/api_log.md` invalid requests |
-| 7 | Explainability of the risk model | Met | `docs/modelling_report.md` (L1 coefficients, permutation importance) |
-| 8 | Authentication and rate limiting on the API | Not met | `app.py` runs on localhost only for this project; needed before any real deployment |
+| Item | Status | Evidence or limit |
+|---|---|---|
+| Data representativeness | Not met | Synthetic orders cannot show how well real customers are represented. |
+| Missing data and outliers handled | Met | `docs/data_audit.md` shows median filling and high-value flags. |
+| Bias evaluated on all groups | Met | B8 in `docs/modelling_report.md` compares both assigned city tiers. Other groupings remain untested. |
+| Stability under cross-validation | Met | B4 in `docs/modelling_report.md` gives the mean and spread across five folds. |
+| Explainability | Met | B7 in `docs/modelling_report.md` shows coefficients and permutation importance. |
+| Privacy | Not met | The demo uses synthetic records. Real customer data would need access controls and a retention policy. |
+| Human oversight for high-risk decisions | Met | The model card requires a person to review flagged cases. The API only returns a risk flag and score for review. |
+| Continuous monitoring | Not met | The monitoring plan above lists triggers. No live monitoring service runs here. |
