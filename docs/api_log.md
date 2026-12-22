@@ -8,7 +8,7 @@ python -m uvicorn app:app --host 127.0.0.1 --port 8000
 
 Every request below was sent to the running server over HTTP. Times are wall-clock milliseconds measured by the client.
 
-### 1. GET /health  ->  HTTP 200 in 3.0 ms
+### 1. GET /health  ->  HTTP 200 in 3.9 ms
 
 Response:
 ```json
@@ -18,7 +18,7 @@ Response:
 }
 ```
 
-### 2. POST /predict-risk  ->  HTTP 200 in 61.4 ms
+### 2. POST /predict-risk  ->  HTTP 200 in 59.4 ms
 
 Request:
 ```json
@@ -57,7 +57,7 @@ Response:
 }
 ```
 
-### 3. POST /predict-risk  ->  HTTP 200 in 20.7 ms
+### 3. POST /predict-risk  ->  HTTP 200 in 16.5 ms
 
 Request:
 ```json
@@ -96,7 +96,7 @@ Response:
 }
 ```
 
-### 4. POST /predict-risk  ->  HTTP 200 in 17.0 ms
+### 4. POST /predict-risk  ->  HTTP 200 in 15.5 ms
 
 Request:
 ```json
@@ -135,7 +135,7 @@ Response:
 }
 ```
 
-### 5. POST /predict-risk  ->  HTTP 422 in 1.7 ms
+### 5. POST /predict-risk  ->  HTTP 422 in 2.9 ms
 
 Request:
 ```json
@@ -195,7 +195,7 @@ Response:
 }
 ```
 
-### 6. POST /triage  ->  HTTP 200 in 10916.3 ms
+### 6. POST /triage  ->  HTTP 200 in 13725.2 ms
 
 Request:
 ```json
@@ -211,7 +211,7 @@ Response:
 }
 ```
 
-### 7. POST /triage  ->  HTTP 200 in 18.4 ms
+### 7. POST /triage  ->  HTTP 200 in 28.3 ms
 
 Request:
 ```json
@@ -227,7 +227,7 @@ Response:
 }
 ```
 
-### 8. POST /triage  ->  HTTP 200 in 35.6 ms
+### 8. POST /triage  ->  HTTP 200 in 23.8 ms
 
 Request:
 ```json
@@ -243,7 +243,7 @@ Response:
 }
 ```
 
-### 9. POST /triage  ->  HTTP 422 in 9.6 ms
+### 9. POST /triage  ->  HTTP 422 in 30.2 ms
 
 Request:
 ```json
@@ -271,7 +271,7 @@ Response:
 }
 ```
 
-### 10. POST /ask  ->  HTTP 200 in 30.5 ms
+### 10. POST /ask  ->  HTTP 200 in 39.5 ms
 
 Request:
 ```json
@@ -318,7 +318,7 @@ Response:
 }
 ```
 
-### 11. POST /ask  ->  HTTP 200 in 39.1 ms
+### 11. POST /ask  ->  HTTP 200 in 72.9 ms
 
 Request:
 ```json
@@ -396,7 +396,7 @@ Response:
 }
 ```
 
-### 12. POST /ask  ->  HTTP 200 in 51.7 ms
+### 12. POST /ask  ->  HTTP 200 in 65.5 ms
 
 Request:
 ```json
@@ -476,7 +476,7 @@ Response:
 }
 ```
 
-### 13. POST /ask  ->  HTTP 200 in 26.1 ms
+### 13. POST /ask  ->  HTTP 200 in 43.4 ms
 
 Request:
 ```json
@@ -533,7 +533,7 @@ Response:
 }
 ```
 
-### 14. POST /ask  ->  HTTP 422 in 1.7 ms
+### 14. POST /ask  ->  HTTP 422 in 2.9 ms
 
 Request:
 ```json
@@ -566,12 +566,14 @@ Measured on this machine with model v2.
 
 | Mode | Orders | Total time (ms) | Time per order (ms) |
 |---|---|---|---|
-| predict_one, 100 single calls | 100 | 1394.3 | 13.943 |
-| predict_batch, one call | 4000 | 45.0 | 0.0112 |
+| predict_one, 100 single calls | 100 | 1474.7 | 14.747 |
+| predict_batch, one call | 4000 | 47.1 | 0.0118 |
 
 Largest difference between predict_one and predict_batch on the first 100 orders: 0.00e+00 (must be below 1e-9).
+
+After writing and reading back data\processed\batch_scores.csv, the largest difference is 4.98e-13 (must be below 1e-6).
 
 - Batch scoring runs the model and feature steps once for the whole table.
 - Use batch for the nightly risk list that the refunds team works through in the morning, and for re-scoring after a retrain.
 - Use real-time scoring when a customer opens a chat or raises a ticket and the agent needs the risk of that one order within the conversation.
-- Real-time costs about 14 ms per order here, which is fine at chat speed; batch is the right mode when thousands of orders are scored together and nobody is waiting on any single answer.
+- Real-time costs about 15 ms per order here, which is fine at chat speed; batch is the right mode when thousands of orders are scored together and nobody is waiting on any single answer.

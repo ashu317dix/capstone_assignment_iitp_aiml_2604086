@@ -59,7 +59,7 @@ def main():
     for col in GROUPS:
         lines += [f"## Refund rate by {col} (unique-order view)",
                   group_rates(unique, col).to_markdown(), ""]
-    lines += ["## Interpretation (my own words)", ""] + [f"- {s}" for s in INTERPRETATION]
+    lines += ["## Interpretation", ""] + [f"- {s}" for s in INTERPRETATION]
     with open("docs/eda_findings.md", "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
 

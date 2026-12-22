@@ -13,7 +13,7 @@ REPORT = os.path.join("docs", "text_report.md")
 
 STEM_CHOICE = "We chose stemming. For routing we only need words with the same meaning in the same bucket, and stemming merges 'delayed', 'delays' and 'delay' without knowing the part of speech, is fast, and needs no dictionary download; its odd-looking stems like 'charg' don't matter because only the classifier reads them."
 OVERFIT_NOTE = "Train accuracy is 0.9903 and test accuracy 0.9778, and the final train and test losses are close (0.0789 vs 0.0829), so the network overfits only slightly; dropout and weight decay keep it from memorising the 720 training tickets."
-CHOICE_NOTE = "Its macro-F1 is clearly higher (0.9778 vs 0.9500) and it wins in five of six categories, because embeddings understand meaning rather than exact words. This choice is made on the test set, so its score is slightly optimistic."
+CHOICE_NOTE = "Its macro-F1 is clearly higher (0.9778 vs 0.9500) and it wins in all six categories, because embeddings understand meaning rather than exact words. This choice is made on the test set, so its score is slightly optimistic."
 CAUSES = [
     "Two complaints: the refund comes first, but 'also packed the wrong item' pulls it to wrong_or_missing_item",
     "Two complaints: the refund comes first, but 'also the app crashes' pulls it to app_or_account",

@@ -169,6 +169,6 @@ Saved to `models/ticket_mlp_v1.pt`.
 | TF-IDF + LR      | refund shows processed but I have not received it in my bank, also transaction declined error but balance reduced, thanks                                    | refund_status         | payment_failure       | Shared words: 'transaction declined' and 'balance reduced' are payment_failure words in a refund ticket    |
 | TF-IDF + LR      | MY COLD COFFEE WAS NOT IN THE PACKAGE AT ALL, ALSO THE DELIVERY PARTNER IS TAKING FOREVER AND THE TRACKER IS STUCK order #ORD000288 @support #worstservice   | wrong_or_missing_item | late_delivery         | Shared words: 'delivery partner taking forever' and 'tracker stuck' outweigh the missing coffee            |
 
-**Chosen for routing: Embeddings + MLP.** Its macro-F1 is clearly higher (0.9778 vs 0.9500) and it wins in five of six categories, because embeddings understand meaning rather than exact words. This choice is made on the test set, so its score is slightly optimistic.
+**Chosen for routing: Embeddings + MLP.** Its macro-F1 is clearly higher (0.9778 vs 0.9500) and it wins in all six categories, because embeddings understand meaning rather than exact words. This choice is made on the test set, so its score is slightly optimistic.
 
 Check: `classify_ticket("my order has not arrived and it is late")` returns `('late_delivery', 0.9853341579437256)`.

@@ -56,7 +56,7 @@ Interpretation uses the unique-order view, measured before filling any missing v
 | Clear     |     3230 |       314 |      9.721 |
 | Rain      |      770 |       113 |     14.675 |
 
-## Interpretation (my own words)
+## Interpretation
 
 - Skew (12.59): The median order value is ₹311, while a few orders have very high values, reaching up to ₹8,874. These high-value orders increase the average, making the median a better measure of typical order value
 - Fences: Orders valued below −₹31 or above ₹705 are considered outliers. A total of 410 orders fall outside this range. Since unusual values are not necessarily errors, they are flagged rather than removed

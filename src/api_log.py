@@ -74,6 +74,12 @@ def timing_section():
     batch_ms = (time.perf_counter() - t0) * 1000
     max_diff = float(np.max(np.abs(np.array(singles) - batch[:100])))
     assert max_diff < 1e-9, f"predict_one and predict_batch disagree by {max_diff}"
+    saved = pd.read_csv(BATCH_OUT)["risk_probability"].to_numpy()[:100]
+    csv_diff = float(np.max(np.abs(np.array(singles) - saved)))
+    assert csv_diff < 1e-6, f"saved batch CSV differs from predict_one by {csv_diff}"
+
+
+
     n = len(clean)
     return [
         "## Real-time vs batch scoring", "",
@@ -83,6 +89,7 @@ def timing_section():
         f"| predict_batch, one call | {n} | {batch_ms:.1f} | {batch_ms / n:.4f} |", "",
         f"Largest difference between predict_one and predict_batch on the first 100 orders: {max_diff:.2e} "
         "(must be below 1e-9).", "",
+            f"After writing and reading back {BATCH_OUT}, the largest difference is {csv_diff:.2e} (must be below 1e-6).", "",
         "- Batch scoring runs the model and feature steps once for the whole table.",
         "- Use batch for the nightly risk list that the refunds team works through in the morning, and for "
         "re-scoring after a retrain.",
