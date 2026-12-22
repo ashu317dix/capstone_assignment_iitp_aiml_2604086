@@ -23,11 +23,11 @@ RULES = [
     ("R1", "Empty or blank message", "No tool. Ask for a question."),
     ("R2", "Looks like an order ID (ORD + digit) but not ORD + exactly 6 digits, and no valid ID",
      "No tool. Refuse and show the correct format."),
-    ("R3", "Asks what was said earlier ('what did I ask')", "No tool. Vector memory recall(k=2); [MEMORY] goes first in Context."),
-    ("R4", "Asks about the customer ('my name', 'which order', 'remind me')", "No tool. Key facts via .get()."),
     ("R5", "A well-formed order ID in the message",
      "get_order_details; if it errors, refuse and stop (one call only); else check_delay_compensation; "
      "predict_refund_risk if risk is asked."),
+    ("R3", "Asks what was said earlier ('what did I ask')", "No tool. Vector memory recall(k=2); [MEMORY] goes first in Context."),
+    ("R4", "Asks about the customer ('my name', 'which order', 'remind me')", "No tool. Key facts via .get()."),
     ("R6", "No ID, but about lateness or compensation and memory holds a last order", "Same as R5 with the remembered ID."),
     ("R7", "Greeting or introduction with no question mark", "No tool. Greet by name from key facts."),
     ("R8", "Anything else", "search_policy; refuse if the top score is below MIN_SCORE, else answer with a citation."),
@@ -96,6 +96,10 @@ def run_agent(message, session):
         rule, final = "R1", EMPTY_REPLY
     elif p["malformed_ids"] and not p["valid_ids"]:
         rule, final = "R2", MALFORMED_REPLY
+    elif p["valid_ids"]:
+        rule = "R5"
+        final, chunk = _order_flow(trace, p, p["valid_ids"][-1], "the message has")
+        chunks = [chunk] if chunk else []
     elif p["recall_question"]:
         rule, used = "R3", "vector memory"
         recalled = session.recall(p["text"], k=2, before_turn=turn)
@@ -111,10 +115,6 @@ def run_agent(message, session):
         _step(trace, "Reason: this asks about the customer, so I read the key facts (no tool).", "key_facts", None, dict(kf))
         chunks = [{"id": "MEMORY", "text": f"Your name is {kf.get('name', 'not given yet')}. The order you "
                                          f"complained about is {kf.get('last_order_id', 'not given yet')}."}]
-    elif p["valid_ids"]:
-        rule = "R5"
-        final, chunk = _order_flow(trace, p, p["valid_ids"][-1], "the message has")
-        chunks = [chunk] if chunk else []
     elif p["about_lateness"] and session.key_facts.get("last_order_id"):
         rule, used = "R6", "key facts"
         final, chunk = _order_flow(trace, p, session.key_facts.get("last_order_id"), "memory holds the last")
@@ -160,12 +160,31 @@ SCENARIOS = [("ORD000266 was delivered so late, what do I get?", "delay 104, INR
              ("Where is ORD00026?", "no tool"),
              ("How long does a card refund take?", "search_policy, cites P02")]
 
-SINGLE_VS_MULTI = ("One agent is the right size here. There are only four tools, every request needs at most two of them, "
-                   "and the rule table fits on one screen, so a single Perceive-Reason-Act-Observe loop is easy to read, "
-                   "test and explain. A team of agents (router, order agent, policy agent, memory agent) would add hand-offs "
-                   "where context can get lost, more prompts to keep in step, and more latency and cost per message. "
-                   "Several agents pay off when the tool list grows, when parts need different permissions (an agent that "
-                   "can issue refunds should be separate from one that only reads), or when tasks can run in parallel.")
+SINGLE_VS_MULTI = "\n".join([
+    "- One agent can choose between four tools with a short set of rules.",
+    "- It can look up an order, check compensation and score risk in the same chat.",
+    "- One chat history makes it easier to follow each decision.",
+    "- Extra agents would add waiting time and could lose details during handoffs.",
+    "- If payouts needed separate permissions, a router could send the message and order ID to an order agent.",
+    "- That agent would check the delay and pass the order ID, amount and policy ID to a payout agent.",
+    "- The payout agent would need human approval before sending money.",
+])
+
+
+def scenario_matches(expected, out):
+    tools = out["tools"]
+    answer = out["answer"]
+    if expected.startswith("delay"):
+        delay, credit = re.findall(r"[0-9]+", expected)[:2]
+        return (tools == ["get_order_details", "check_delay_compensation"]
+                and f"arrived {delay} minutes" in answer
+                and f"INR {credit} compensation" in answer and "[P01]" in answer)
+    if expected == "only get_order_details":
+        return tools == ["get_order_details"] and answer == NOT_FOUND_REPLY
+    if expected == "no tool":
+        return not tools and answer == MALFORMED_REPLY
+    return (expected == "search_policy, cites P02" and tools == ["search_policy"]
+            and "[P02]" in answer)
 
 
 def _md(s):
@@ -195,10 +214,15 @@ def main():
                      f"{'yes' if m['dropped'] else 'no'} | {m['recalled'] or '-'} | {m['component']} | {_md(out['answer'])} |")
     lines += ["", f"Key facts at the end: `{session.key_facts}`"]
 
-    lines += ["", "## E4 Tool scenarios", "", "| # | Message | Expected | Tools called | Answer |", "|---|---|---|---|---|"]
+    lines += ["", "## E4 Tool scenarios", "", "| # | Message | Expected | Tools called | Answer | Match |", "|---|---|---|---|---|---|"]
+    matches = 0
     for i, (msg, exp) in enumerate(SCENARIOS, 1):
         out = run_agent(msg, Memory())
-        lines.append(f"| {i} | {_md(msg)} | {exp} | {', '.join(out['tools']) or 'none'} | {_md(out['answer'])} |")
+        ok = scenario_matches(exp, out)
+        matches += int(ok)
+        tools = ", ".join(out["tools"]) or "none"
+        lines.append(f"| {i} | {_md(msg)} | {exp} | {tools} | {_md(out['answer'])} | {'Yes' if ok else 'No'} |")
+    lines += ["", f"{matches} of {len(SCENARIOS)} scenarios matched."]
 
     lines += ["", "### Full trace for scenario 1", "", "```"]
     for step in run_agent(SCENARIOS[0][0], Memory())["trace"]:

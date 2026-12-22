@@ -47,11 +47,11 @@ Stores saved as `data\processed\policy_store_section.jsonl` and `data\processed\
 
 A fixed-size chunk counts as correct when it overlaps the correct policy. The keyword baseline counts shared words after lowercasing and removing stop words.
 
-|                          | hit@1   | hit@3   |
-|:-------------------------|:--------|:--------|
-| Semantic, section chunks | 10/12   | 11/12   |
-| Semantic, fixed chunks   | 10/12   | 11/12   |
-| Keyword baseline         | 5/12    | 8/12    |
+|                          | hit@1         | hit@3         |
+|:-------------------------|:--------------|:--------------|
+| Semantic, section chunks | 10/12 (83.3%) | 11/12 (91.7%) |
+| Semantic, fixed chunks   | 10/12 (83.3%) | 11/12 (91.7%) |
+| Keyword baseline         | 5/12 (41.7%)  | 8/12 (66.7%)  |
 
 |   # | question                                                              | correct   | section top-1    | fixed top-1                | keyword top-1    |
 |----:|:----------------------------------------------------------------------|:----------|:-----------------|:---------------------------|:-----------------|
@@ -68,7 +68,16 @@ A fixed-size chunk counts as correct when it overlaps the correct policy. The ke
 |  11 | Do Gold members pay delivery fee on small orders?                     | P11       | P11 OK (0.615)   | F07 (P06/P07) miss (0.484) | P11 OK (4.000)   |
 |  12 | Nobody solved my issue for three days, who do I talk to?              | P12       | P03 miss (0.323) | F14 (P12) OK (0.304)       | P02 miss (1.000) |
 
-**Where and why methods failed:** The keyword baseline fails when customers use different words from the handbook, such as 'money back' for 'refund', 'coupons' for 'promo code' or 'changed my mind' for 'cancelled'. Semantic search fixes most of these, but it misses Q1, where 'food reached after an hour' sounds like a food-quality complaint (P04) rather than the late-delivery credit (P01), and Q12, where 'nobody solved my issue' was matched to missing items (P03) rather than escalation (P12).
+**Where and why methods failed:**
+
+- Q1. All three picked food quality. The question mentions food and a wait without saying late delivery.
+- Q2. Money back in a bank account means a refund. Keyword search picked payment failure.
+- Q3. Forgot my raita means a missing item. No keyword matched.
+- Q5. UPI debited but no order means payment failed. Payment words also appear in the refund rule.
+- Q6. Pay by cash means cash on delivery. The word order is too general.
+- Q8. The customer says coupons and the rule says promo codes.
+- Q11. Fixed chunks mixed payment and cancellation text. Pay and fee may have outweighed Gold membership.
+- Q12. The customer describes an unresolved issue without saying escalation. Only fixed chunks found P12 first.
 
 ## D5-D6 Grounded answers and hallucination check
 
@@ -100,4 +109,10 @@ A fixed-size chunk counts as correct when it overlaps the correct policy. The ke
 
 ## D7 RAG versus fine-tuning
 
-The care handbook changes over time: a rule such as '30 minutes late = INR 50' can change next month. With retrieval, the answer is read from the current text at question time, so a policy change is one edit to policies.md and a rebuild of the 12-vector store, and every answer cites its policy ID and can refuse when nothing relevant is found. A fine-tuned model would keep the old numbers in its weights and need retraining for every change. A trained model is the better tool for the refund-risk score in Part B, because no document states which order will end in a refund; that is a pattern only a model trained on 4,000 past orders can learn.
+- The care team can change the delay limits or wallet credit.
+- After a rule changes, we can update the handbook and rebuild the search index.
+- The next answer can then use the updated rule without training the model again.
+- The policy ID helps the team check the answer.
+- Search can still pick the wrong policy, as Q1 shows.
+- For ticket routing, a trained classifier learns from labelled customer messages.
+- It can recognise different ways of describing the same complaint and choose a queue.

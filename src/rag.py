@@ -143,7 +143,7 @@ def evaluate_retrieval(sec_store, fix_store, sec_chunks):
             label = top["policy_id"] if m != "fixed" else f"{top['id']} ({'/'.join(top['policies'])})"
             row[f"{m} top-1"] = f"{label} {'OK' if is_hit(r, target, 1) else 'miss'} ({top['score']:.3f})"
         rows.append(row)
-    summary = pd.DataFrame({m: {"hit@1": f"{c[0]}/12", "hit@3": f"{c[1]}/12"} for m, c in counts.items()}).T
+    summary = pd.DataFrame({m: {"hit@1": f"{c[0]}/{len(EVAL_QUESTIONS)} ({c[0]/len(EVAL_QUESTIONS):.1%})", "hit@3": f"{c[1]}/{len(EVAL_QUESTIONS)} ({c[1]/len(EVAL_QUESTIONS):.1%})"} for m, c in counts.items()}).T
     summary.index = ["Semantic, section chunks", "Semantic, fixed chunks", "Keyword baseline"]
     return summary, pd.DataFrame(rows)
 

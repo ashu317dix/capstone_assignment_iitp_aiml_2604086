@@ -11,8 +11,25 @@ from src.text import EMBED_DIM, EMBED_MODEL
 REPORT = os.path.join("docs", "rag_report.md")
 
 CHUNK_NOTE = "Cutting every 200 characters splits words and sentences and often glues the end of one policy to the heading of the next, so a chunk can hold half a rule (for example the 30-minute credit without the 60-minute one) and an answer built from it can be incomplete or mix two policies. Section chunks keep each rule whole and carry their policy ID."
-FAILURE_NOTE = "The keyword baseline fails when customers use different words from the handbook, such as 'money back' for 'refund', 'coupons' for 'promo code' or 'changed my mind' for 'cancelled'. Semantic search fixes most of these, but it misses Q1, where 'food reached after an hour' sounds like a food-quality complaint (P04) rather than the late-delivery credit (P01), and Q12, where 'nobody solved my issue' was matched to missing items (P03) rather than escalation (P12)."
-RAG_VS_FT_NOTE = "The care handbook changes over time: a rule such as '30 minutes late = INR 50' can change next month. With retrieval, the answer is read from the current text at question time, so a policy change is one edit to policies.md and a rebuild of the 12-vector store, and every answer cites its policy ID and can refuse when nothing relevant is found. A fine-tuned model would keep the old numbers in its weights and need retraining for every change. A trained model is the better tool for the refund-risk score in Part B, because no document states which order will end in a refund; that is a pattern only a model trained on 4,000 past orders can learn."
+FAILURE_NOTE = "\n".join([
+    "- Q1. All three picked food quality. The question mentions food and a wait without saying late delivery.",
+    "- Q2. Money back in a bank account means a refund. Keyword search picked payment failure.",
+    "- Q3. Forgot my raita means a missing item. No keyword matched.",
+    "- Q5. UPI debited but no order means payment failed. Payment words also appear in the refund rule.",
+    "- Q6. Pay by cash means cash on delivery. The word order is too general.",
+    "- Q8. The customer says coupons and the rule says promo codes.",
+    "- Q11. Fixed chunks mixed payment and cancellation text. Pay and fee may have outweighed Gold membership.",
+    "- Q12. The customer describes an unresolved issue without saying escalation. Only fixed chunks found P12 first.",
+])
+RAG_VS_FT_NOTE = "\n".join([
+    "- The care team can change the delay limits or wallet credit.",
+    "- After a rule changes, we can update the handbook and rebuild the search index.",
+    "- The next answer can then use the updated rule without training the model again.",
+    "- The policy ID helps the team check the answer.",
+    "- Search can still pick the wrong policy, as Q1 shows.",
+    "- For ticket routing, a trained classifier learns from labelled customer messages.",
+    "- It can recognise different ways of describing the same complaint and choose a queue.",
+])
 
 
 def main():
@@ -54,7 +71,7 @@ def main():
           "A fixed-size chunk counts as correct when it overlaps the correct policy. The keyword baseline counts "
           "shared words after lowercasing and removing stop words.", "",
           summary.to_markdown(), "", table.to_markdown(index=False), "",
-          "**Where and why methods failed:** " + FAILURE_NOTE, ""]
+          "**Where and why methods failed:**", "", FAILURE_NOTE, ""]
 
     # D5-D6 MIN_SCORE and hallucination check
     in_scores = [rag.retrieve(q, 1, ssec)[0]["score"] for q, _ in rag.EVAL_QUESTIONS]

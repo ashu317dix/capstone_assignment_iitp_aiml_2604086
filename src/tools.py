@@ -5,7 +5,6 @@ from functools import lru_cache
 import pandas as pd
 
 ORDERS_CLEAN = os.path.join("data", "processed", "orders_clean.csv")
-ORDERS_MODEL = os.path.join("data", "processed", "orders_model.csv")
 ORDER_ID_PATTERN = re.compile(r"^ORD\d{6}$")
 POLICY_DELAY = "P01"
 
@@ -13,11 +12,6 @@ POLICY_DELAY = "P01"
 @lru_cache(maxsize=1)
 def _orders():
     return pd.read_csv(ORDERS_CLEAN).set_index("order_id", drop=False)
-
-
-@lru_cache(maxsize=1)
-def _model_table():
-    return pd.read_csv(ORDERS_MODEL)
 
 
 def _check_id(order_id):
@@ -37,7 +31,7 @@ def get_order_details(order_id):
         return err
     row = _orders().loc[oid]
     promised, actual = int(row["promised_eta_min"]), int(row["actual_delivery_min"])
-    return {"order_id": oid, "payment_mode": row.get("payment_mode"), "promised_eta_min": promised,
+    return {"order_id": oid, "city": row["city"], "payment_mode": row.get("payment_mode"), "promised_eta_min": promised,
             "actual_delivery_min": actual, "delay_min": actual - promised,
             "order_value_inr": float(row["order_value_inr"]), "membership_level": row.get("membership_level")}
 
@@ -63,16 +57,12 @@ def check_delay_compensation(order_id):
 
 def predict_refund_risk(order_id):
     """Score the order with the Part B champion (models/model_v2.pkl) at RISK_THRESHOLD."""
-    from src.predict import RISK_THRESHOLD, load_model
-    from src.train import model_inputs
+    from src.predict import RISK_THRESHOLD, predict_one
     oid, err = _check_id(order_id)
     if err:
         return err
-    table = _model_table()
-    row = table[table["order_id"] == oid]
-    bundle = load_model("v2")
-    X = model_inputs(row).reindex(columns=bundle["features"], fill_value=0.0)
-    p = float(bundle["model"].predict_proba(X)[:, 1][0])
+    order = _orders().loc[oid].drop("refund_requested").to_dict()
+    p = predict_one(order)
     return {"order_id": oid, "risk_probability": round(p, 4), "threshold": RISK_THRESHOLD,
             "at_or_above_threshold": bool(p >= RISK_THRESHOLD), "model_version": "v2"}
 

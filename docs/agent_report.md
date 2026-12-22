@@ -10,9 +10,9 @@ Rules are checked in this order; the first match wins.
 |---|---|---|
 | R1 | Empty or blank message | No tool. Ask for a question. |
 | R2 | Looks like an order ID (ORD + digit) but not ORD + exactly 6 digits, and no valid ID | No tool. Refuse and show the correct format. |
+| R5 | A well-formed order ID in the message | get_order_details; if it errors, refuse and stop (one call only); else check_delay_compensation; predict_refund_risk if risk is asked. |
 | R3 | Asks what was said earlier ('what did I ask') | No tool. Vector memory recall(k=2); [MEMORY] goes first in Context. |
 | R4 | Asks about the customer ('my name', 'which order', 'remind me') | No tool. Key facts via .get(). |
-| R5 | A well-formed order ID in the message | get_order_details; if it errors, refuse and stop (one call only); else check_delay_compensation; predict_refund_risk if risk is asked. |
 | R6 | No ID, but about lateness or compensation and memory holds a last order | Same as R5 with the remembered ID. |
 | R7 | Greeting or introduction with no question mark | No tool. Greet by name from key facts. |
 | R8 | Anything else | search_policy; refuse if the top score is below MIN_SCORE, else answer with a citation. |
@@ -48,26 +48,34 @@ Key facts at the end: `{'name': 'Aarav', 'city': 'Pune', 'last_order_id': 'ORD00
 
 ## E4 Tool scenarios
 
-| # | Message | Expected | Tools called | Answer |
-|---|---|---|---|---|
-| 1 | ORD000266 was delivered so late, what do I get? | delay 104, INR 100, P01 | get_order_details, check_delay_compensation | Order ORD000266 arrived 104 minutes after the promised time. Under policy P01 this delay earns INR 100 compensation. [P01] |
-| 2 | Order ORD000047 arrived late | delay 58, INR 50 | get_order_details, check_delay_compensation | Order ORD000047 arrived 58 minutes after the promised time. Under policy P01 this delay earns INR 50 compensation. [P01] |
-| 3 | ORD000009 reached after a long wait | delay 30, INR 50 | get_order_details, check_delay_compensation | Order ORD000009 arrived 30 minutes after the promised time. Under policy P01 this delay earns INR 50 compensation. [P01] |
-| 4 | ORD000001 was a bit late | delay 29, INR 0 | get_order_details, check_delay_compensation | Order ORD000001 arrived 29 minutes after the promised time. Under policy P01 this delay earns INR 0 compensation. [P01] |
-| 5 | ORD000002 was fine, just checking the status | delay 8, INR 0 | get_order_details, check_delay_compensation | Order ORD000002 arrived 8 minutes after the promised time. Under policy P01 this delay earns INR 0 compensation. [P01] |
-| 6 | ORD999999 never reached me | only get_order_details | get_order_details | I could not find that order. Please check the order ID and try again. |
-| 7 | Where is ORD00026? | no tool | none | That order ID does not look right. Order IDs are ORD followed by exactly 6 digits, like ORD000266. |
-| 8 | How long does a card refund take? | search_policy, cites P02 | search_policy | Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] |
+| # | Message | Expected | Tools called | Answer | Match |
+|---|---|---|---|---|---|
+| 1 | ORD000266 was delivered so late, what do I get? | delay 104, INR 100, P01 | get_order_details, check_delay_compensation | Order ORD000266 arrived 104 minutes after the promised time. Under policy P01 this delay earns INR 100 compensation. [P01] | Yes |
+| 2 | Order ORD000047 arrived late | delay 58, INR 50 | get_order_details, check_delay_compensation | Order ORD000047 arrived 58 minutes after the promised time. Under policy P01 this delay earns INR 50 compensation. [P01] | Yes |
+| 3 | ORD000009 reached after a long wait | delay 30, INR 50 | get_order_details, check_delay_compensation | Order ORD000009 arrived 30 minutes after the promised time. Under policy P01 this delay earns INR 50 compensation. [P01] | Yes |
+| 4 | ORD000001 was a bit late | delay 29, INR 0 | get_order_details, check_delay_compensation | Order ORD000001 arrived 29 minutes after the promised time. Under policy P01 this delay earns INR 0 compensation. [P01] | Yes |
+| 5 | ORD000002 was fine, just checking the status | delay 8, INR 0 | get_order_details, check_delay_compensation | Order ORD000002 arrived 8 minutes after the promised time. Under policy P01 this delay earns INR 0 compensation. [P01] | Yes |
+| 6 | ORD999999 never reached me | only get_order_details | get_order_details | I could not find that order. Please check the order ID and try again. | Yes |
+| 7 | Where is ORD00026? | no tool | none | That order ID does not look right. Order IDs are ORD followed by exactly 6 digits, like ORD000266. | Yes |
+| 8 | How long does a card refund take? | search_policy, cites P02 | search_policy | Approved refunds go back to the original payment method. Wallet refunds are instant, UPI refunds take 2 to 3 business days, and card refunds take 5 to 7 business days. Refund timelines start when the refund is approved, not when the order was placed. [P02] | Yes |
+
+8 of 8 scenarios matched.
 
 ### Full trace for scenario 1
 
 ```
 {'thought': 'Perceive: read the message, find order IDs and classify the ticket.', 'action': 'perceive', 'action_input': 'ORD000266 was delivered so late, what do I get?', 'observation': {'class': 'wrong_or_missing_item', 'confidence': 0.4821, 'valid_ids': ['ORD000266'], 'malformed_ids': [], 'about_lateness': True, 'recall_question': False, 'facts_question': False}}
-{'thought': 'Reason: the message has order ID ORD000266, so I look it up first.', 'action': 'get_order_details', 'action_input': 'ORD000266', 'observation': {'order_id': 'ORD000266', 'payment_mode': 'UPI', 'promised_eta_min': 30, 'actual_delivery_min': 134, 'delay_min': 104, 'order_value_inr': 406.0, 'membership_level': 'Gold'}}
+{'thought': 'Reason: the message has order ID ORD000266, so I look it up first.', 'action': 'get_order_details', 'action_input': 'ORD000266', 'observation': {'order_id': 'ORD000266', 'city': 'Bengaluru', 'payment_mode': 'UPI', 'promised_eta_min': 30, 'actual_delivery_min': 134, 'delay_min': 104, 'order_value_inr': 406.0, 'membership_level': 'Gold'}}
 {'thought': "Reason: the order exists; I apply policy P01 (ticket class 'wrong_or_missing_item').", 'action': 'check_delay_compensation', 'action_input': 'ORD000266', 'observation': {'order_id': 'ORD000266', 'delay_min': 104, 'compensation_inr': 100, 'policy_id': 'P01'}}
 {'thought': 'Answer using rule R5.', 'action': 'answer', 'action_input': None, 'observation': 'Order ORD000266 arrived 104 minutes after the promised time. Under policy P01 this delay earns INR 100 compensation. [P01]'}
 ```
 
 ## E5 One agent or several?
 
-One agent is the right size here. There are only four tools, every request needs at most two of them, and the rule table fits on one screen, so a single Perceive-Reason-Act-Observe loop is easy to read, test and explain. A team of agents (router, order agent, policy agent, memory agent) would add hand-offs where context can get lost, more prompts to keep in step, and more latency and cost per message. Several agents pay off when the tool list grows, when parts need different permissions (an agent that can issue refunds should be separate from one that only reads), or when tasks can run in parallel.
+- One agent can choose between four tools with a short set of rules.
+- It can look up an order, check compensation and score risk in the same chat.
+- One chat history makes it easier to follow each decision.
+- Extra agents would add waiting time and could lose details during handoffs.
+- If payouts needed separate permissions, a router could send the message and order ID to an order agent.
+- That agent would check the delay and pass the order ID, amount and policy ID to a payout agent.
+- The payout agent would need human approval before sending money.
