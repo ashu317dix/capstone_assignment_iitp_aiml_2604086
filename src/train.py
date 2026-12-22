@@ -24,7 +24,7 @@ import datetime as dt
 import joblib
 from src.predict import load_model
 
-FAIRNESS_NOTE = "The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data."
+FAIRNESS_NOTE = "The 5.98 percentage point flagging gap seems acceptable for this demo. Longer delays in Tier-2 may explain part of it. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data."
 
 REG_C = 0.1
 
@@ -87,8 +87,9 @@ def compare_models(X_train, X_test, y_train, y_test):
         p = model.predict_proba(X_test)[:, 1]
         pred = (p >= 0.5).astype(int)
         train_auc = roc_auc_score(y_train, model.predict_proba(X_train)[:, 1])
+        tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
         rows.append({
-            "model": name,
+            "model": name, "TN": tn, "FP": fp, "FN": fn, "TP": tp,
             "test precision": precision_score(y_test, pred, zero_division=0),
             "test recall": recall_score(y_test, pred),
             "test F1": f1_score(y_test, pred),
@@ -138,7 +139,9 @@ def tune_models(X_train, X_test, y_train, y_test):
     for name, (est, score) in cands.items():
         p = est.predict_proba(X_test)[:, 1]
         pred = (p >= 0.5).astype(int)
+        tn, fp, fn, tp = confusion_matrix(y_test, pred, labels=[0, 1]).ravel()
         rows.append({"model": name, f"CV {TUNING_SCORING}": score,
+                     "TN": tn, "FP": fp, "FN": fn, "TP": tp,
                      "test precision": precision_score(y_test, pred, zero_division=0),
                      "test recall": recall_score(y_test, pred), "test F1": f1_score(y_test, pred),
                      "test ROC AUC": roc_auc_score(y_test, p)})
@@ -149,7 +152,7 @@ def tune_models(X_train, X_test, y_train, y_test):
     xgb_best = {k: (float(round(v, 4)) if isinstance(v, float) else v) for k, v in rs.best_params_.items()}
 
     lines = ["## B5 Tuning", "",
-             f"Scoring for both searches: `{TUNING_SCORING}`, 5-fold stratified CV on the training part.", "",
+             f"Test counts use threshold 0.5. Scoring for both searches: `{TUNING_SCORING}`, 5-fold stratified CV on the training part.", "",
              f"- Random forest GridSearchCV over {rf_grid}: {len(gs.cv_results_['params'])} combinations "
              f"x 5 folds = {5 * len(gs.cv_results_['params'])} fits. Best: `{gs.best_params_}`",
              f"- XGBoost RandomizedSearchCV, n_iter=20: 20 combinations x 5 folds = 100 fits. Best: `{xgb_best}`", "",

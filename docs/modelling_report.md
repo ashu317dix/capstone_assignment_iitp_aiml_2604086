@@ -48,11 +48,11 @@ orders_model.csv: 4000 rows, 0 missing segments.
 
 Test metrics use threshold 0.5. CV is 5-fold stratified (shuffle=True, random_state=42) on the training part only.
 
-| model               |   test precision |   test recall |   test F1 |   test ROC AUC |   CV ROC AUC mean |   CV ROC AUC std |   train ROC AUC |   train - CV gap |
-|:--------------------|-----------------:|--------------:|----------:|---------------:|------------------:|-----------------:|----------------:|-----------------:|
-| Logistic regression |           0.9048 |        0.2235 |    0.3585 |         0.7900 |            0.7632 |           0.0281 |          0.7881 |           0.0249 |
-| Random forest       |           0.9412 |        0.1882 |    0.3137 |         0.7377 |            0.7390 |           0.0220 |          1.0000 |           0.2610 |
-| XGBoost             |           0.7083 |        0.2000 |    0.3119 |         0.6913 |            0.7117 |           0.0182 |          1.0000 |           0.2883 |
+| model               |       TN |     FP |      FN |      TP |   test precision |   test recall |   test F1 |   test ROC AUC |   CV ROC AUC mean |   CV ROC AUC std |   train ROC AUC |   train - CV gap |
+|:--------------------|---------:|-------:|--------:|--------:|-----------------:|--------------:|----------:|---------------:|------------------:|-----------------:|----------------:|-----------------:|
+| Logistic regression | 713.0000 | 2.0000 | 66.0000 | 19.0000 |           0.9048 |        0.2235 |    0.3585 |         0.7900 |            0.7632 |           0.0281 |          0.7881 |           0.0249 |
+| Random forest       | 714.0000 | 1.0000 | 69.0000 | 16.0000 |           0.9412 |        0.1882 |    0.3137 |         0.7377 |            0.7390 |           0.0220 |          1.0000 |           0.2610 |
+| XGBoost             | 708.0000 | 7.0000 | 68.0000 | 17.0000 |           0.7083 |        0.2000 |    0.3119 |         0.6913 |            0.7117 |           0.0182 |          1.0000 |           0.2883 |
 
 - **Logistic regression:** train ROC AUC 0.7881 vs CV 0.7632, gap 0.0249: no meaningful overfitting.
 - **Random forest:** train ROC AUC 1.0000 vs CV 0.7390, gap 0.2610: clear overfitting.
@@ -64,16 +64,16 @@ Test metrics use threshold 0.5. CV is 5-fold stratified (shuffle=True, random_st
 <!-- B5 start -->
 ## B5 Tuning
 
-Scoring for both searches: `average_precision`, 5-fold stratified CV on the training part.
+Test counts use threshold 0.5. Scoring for both searches: `average_precision`, 5-fold stratified CV on the training part.
 
 - Random forest GridSearchCV over {'max_depth': [4, 8, 12], 'min_samples_leaf': [1, 5, 20]}: 9 combinations x 5 folds = 45 fits. Best: `{'max_depth': 4, 'min_samples_leaf': 5}`
 - XGBoost RandomizedSearchCV, n_iter=20: 20 combinations x 5 folds = 100 fits. Best: `{'colsample_bytree': 0.837, 'learning_rate': 0.0188, 'max_depth': 4, 'min_child_weight': 7, 'n_estimators': 120, 'subsample': 0.7802}`
 
-| model                              |   CV average_precision |   test precision |   test recall |   test F1 |   test ROC AUC |
-|:-----------------------------------|-----------------------:|-----------------:|--------------:|----------:|---------------:|
-| Tuned random forest (GridSearchCV) |                 0.3991 |           1.0000 |        0.1765 |    0.3000 |         0.7851 |
-| Tuned XGBoost (RandomizedSearchCV) |                 0.4089 |           0.9444 |        0.2000 |    0.3301 |         0.7814 |
-| Logistic regression (untuned)      |                 0.4096 |           0.9048 |        0.2235 |    0.3585 |         0.7900 |
+| model                              |   CV average_precision |       TN |     FP |      FN |      TP |   test precision |   test recall |   test F1 |   test ROC AUC |
+|:-----------------------------------|-----------------------:|---------:|-------:|--------:|--------:|-----------------:|--------------:|----------:|---------------:|
+| Tuned random forest (GridSearchCV) |                 0.3991 | 715.0000 | 0.0000 | 70.0000 | 15.0000 |           1.0000 |        0.1765 |    0.3000 |         0.7851 |
+| Tuned XGBoost (RandomizedSearchCV) |                 0.4089 | 714.0000 | 1.0000 | 68.0000 | 17.0000 |           0.9444 |        0.2000 |    0.3301 |         0.7814 |
+| Logistic regression (untuned)      |                 0.4096 | 713.0000 | 2.0000 | 66.0000 | 19.0000 |           0.9048 |        0.2235 |    0.3585 |         0.7900 |
 
 **Champion: Tuned XGBoost (RandomizedSearchCV)** (highest CV average_precision of the two tuned models; test scores were not used to choose).
 
@@ -181,7 +181,7 @@ Champion at RISK_THRESHOLD = 0.2 on the test set.
 - Demographic parity gap (share predicted risky): 5.98 percentage points.
 - Equalized odds: recall gap 0.0672, precision gap 0.0989.
 
-**Assessment:** The parity gap of 5.98 points is expected, because Tier-2 orders are genuinely later on average, so more of them are at risk. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data.
+**Assessment:** The 5.98 percentage point flagging gap seems acceptable for this demo. Longer delays in Tier-2 may explain part of it. Recall and precision gaps of 0.07 and 0.10 are acceptable but indicative only, since Tier-2 has just 18 refund requests in the test set. If a gap were too large, we would set a separate threshold per tier so recall is equal, or give Tier-2 training rows more weight, and re-check on fresh data.
 <!-- B8 end -->
 
 <!-- B9 start -->
