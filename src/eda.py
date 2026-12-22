@@ -37,7 +37,7 @@ def group_rates(df, col):
 INTERPRETATION = [
     "Skew (12.59): The median order value is ₹311, while a few orders have very high values, reaching up to ₹8,874. These high-value orders increase the average, making the median a better measure of typical order value",
     "Fences: Orders valued below −₹31 or above ₹705 are considered outliers. A total of 410 orders fall outside this range. Since unusual values are not necessarily errors, they are flagged rather than removed",
-    "Correlation (+0.33): The analysis shows that longer delivery times are associated with more refund requests. Customer ratings have a weak negative correlation (−0.12) with refunds, indicating that higher ratings are generally associated with fewer refunds",
+    "Correlation (+0.33): The analysis shows that longer delivery times are associated with more refund requests. Restaurant ratings have a weak negative correlation (−0.12) with refunds, indicating that higher ratings are generally associated with fewer refunds",
     "Rain: Rainy days have a 14.675% refund rate (113 of 770) against 9.721% (314 of 3,230) on clear days. However, this does not confirm that rain directly causes refunds, as longer delivery times during rainy weather may also contribute to the increase",
 ]
 

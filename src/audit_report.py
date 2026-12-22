@@ -2,12 +2,15 @@ import os
 from src.data import read_orders, read_tickets, audit_orders, clean_orders
 from src.features import build_features
 CLEANING_NOTES = [
+    "The 80 extra rows match all 21 columns, including the order ID. Keeping one copy avoids counting the same order twice.",
+    "A rating of 4.1 is near the middle of the observed ratings. The median age of 41 is a whole number and is less affected by extreme ages.",
+    "The 410 large orders can be real. Flagging them keeps 10.25% of the data that deleting them would lose.",
     "Trade-off of median filling: filling every gap with the same middle value is simple and not thrown off by extremes, but it makes the data look less varied than it really is and can hide differences between groups",
     "Data limitation (ORD003542): it's a cash-on-delivery order worth ₹8,303, but policy P06 says cash orders are capped at ₹2,000. We keep it as it is and report it, rather than changing the data to fit the rule",
 ]
 FEATURE_NOTES = [
     "Membership order: sorting A to Z gives Basic, Gold, Silver, which would put Gold below Silver; mapping Basic 0, Silver 1, Gold 2 keeps their real rank",
-    "Shared statistics: the medians and IQR fences were worked out on all 4,000 orders before the train/test split, so test orders slightly influenced them; the scaler in Part B will be fitted on training data only",
+    "Shared statistics: the medians and IQR fences were worked out on all 4,000 orders before the train/test split, so test orders slightly influenced them; clustering also used all customers. The classifier scaler learns only from training rows so the test values cannot affect its mean and spread",
 ]
 
 orders = read_orders()
